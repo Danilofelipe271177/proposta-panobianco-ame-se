@@ -84,16 +84,41 @@ main{position:relative;z-index:1}
 .wrap{width:min(1180px,100% - 40px);margin-inline:auto}
 section{padding:clamp(64px,10vh,120px) 0;scroll-margin-top:96px}
 
-/* ---------- hero: a imagem manda, texto mínimo ---------- */
-.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;
-  padding:124px 0 48px;overflow:hidden;isolation:isolate;background:#000}
+/* ---------- hero: a imagem manda, texto mínimo e mais alto ---------- */
+.hero{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-start;
+  padding:clamp(128px,19svh,208px) 0 56px;overflow:hidden;isolation:isolate;background:#000}
 .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 42%;z-index:-2;
   animation:heroZoom 26s ease-in-out infinite alternate}
 @keyframes heroZoom{from{transform:scale(1.03)}to{transform:scale(1.1) translateY(-1.2%)}}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;background:
-  linear-gradient(180deg,rgba(0,0,0,.38) 0%,transparent 20%,transparent 52%,rgba(0,0,0,.82) 100%),
-  radial-gradient(70% 55% at 12% 100%,rgba(0,0,0,.55),transparent 70%)}
-.hero .wrap{position:relative}
+  linear-gradient(90deg,rgba(0,0,0,.52) 0%,rgba(0,0,0,.22) 42%,transparent 62%),
+  linear-gradient(180deg,rgba(0,0,0,.42) 0%,transparent 22%,transparent 58%,rgba(0,0,0,.78) 100%)}
+/* cena Three.js: partículas entre a imagem e o texto, sem capturar toque */
+.hero-fx{position:absolute;inset:0;z-index:0;pointer-events:none}
+.hero-fx canvas{display:block;width:100%;height:100%}
+.hero .wrap{position:relative;z-index:1}
+.hero-copy{perspective:900px}
+/* entrada coreografada: linhas sobem com máscara e leve rotateX.
+   Estado base = visível; a animação só parte do oculto (fallback garantido). */
+.hero-copy .line{display:block;overflow:hidden;padding:.07em 0 .1em;margin:-.07em 0 -.1em}
+.hero-copy .line-inner{display:block;transform-origin:50% 100%;
+  animation:heroLineIn .9s cubic-bezier(.16,1,.3,1) both}
+.hero-copy .line:nth-child(1) .line-inner{animation-delay:.22s}
+.hero-copy .line:nth-child(2) .line-inner{animation-delay:.34s}
+.hero-copy .line:nth-child(3) .line-inner{animation-delay:.46s}
+.hero-copy .line:nth-child(4) .line-inner{animation-delay:.58s}
+@keyframes heroLineIn{
+  from{opacity:0;transform:translateY(112%) rotateX(42deg)}
+  to{opacity:1;transform:translateY(0) rotateX(0deg)}
+}
+.hero-copy .hero-line,.hero-copy .ctas{transform-origin:50% 100%;
+  animation:heroFadeUp .85s cubic-bezier(.16,1,.3,1) both}
+.hero-copy .hero-line{animation-delay:.78s}
+.hero-copy .ctas{animation-delay:.92s}
+@keyframes heroFadeUp{
+  from{opacity:0;transform:translateY(34px) rotateX(24deg)}
+  to{opacity:1;transform:translateY(0) rotateX(0deg)}
+}
 .eyebrow{display:inline-flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.28em;text-transform:uppercase;font-size:.74rem;color:var(--orange-2);text-shadow:0 2px 12px rgba(0,0,0,.8)}
 .eyebrow::before{content:"";width:38px;height:2px;background:var(--orange);flex:none}
 h1{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;text-transform:uppercase;line-height:.94;
@@ -114,7 +139,8 @@ h1 .x{color:var(--orange)}
 .btn-primary:hover{transform:translateY(-3px);box-shadow:0 20px 44px rgba(249,115,22,.55)}
 .btn-ghost{border:1px solid rgba(255,255,255,.45);color:#fff;background:rgba(0,0,0,.4);backdrop-filter:blur(8px)}
 .btn-ghost:hover{transform:translateY(-3px);border-color:var(--orange-2)}
-.scroll-cue{position:absolute;right:0;bottom:6px;display:flex;align-items:center;gap:12px;color:#fff;font-size:.82rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.9)}
+.scroll-cue{position:absolute;right:clamp(20px,3vw,40px);bottom:30px;z-index:2;display:flex;align-items:center;gap:12px;color:#fff;font-size:.82rem;font-weight:600;letter-spacing:.22em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.9);
+  animation:heroFadeUp .85s cubic-bezier(.16,1,.3,1) 1.25s both}
 .scroll-cue i{width:24px;height:40px;border:2px solid rgba(255,255,255,.5);border-radius:99px;position:relative;flex:none}
 .scroll-cue i::after{content:"";position:absolute;left:50%;top:8px;width:5px;height:9px;margin-left:-2.5px;border-radius:99px;background:var(--orange);animation:cue 1.9s ease-in-out infinite}
 @keyframes cue{0%{transform:translateY(0);opacity:1}60%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:0}}
@@ -289,7 +315,15 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
 @media(max-width:768px){
   .grid2,.grid3,.preco-grid,.fluxo,.resultados,.neila,.stats{grid-template-columns:1fr}
   .preco.featured{grid-column:auto;order:0}
-  .hero{padding:110px 0 calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  /* texto sobe para a faixa média, à direita: rosto (esquerda) e letreiro (topo) livres */
+  .hero{padding:max(118px,45svh) 0 calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .hero::after{background:
+    radial-gradient(85% 52% at 88% 68%,rgba(0,0,0,.62),transparent 72%),
+    linear-gradient(180deg,rgba(0,0,0,.4) 0%,transparent 24%,transparent 52%,rgba(0,0,0,.8) 100%)}
+  .hero-copy{text-align:right}
+  .hero-copy h1{margin-left:auto;font-size:clamp(2.35rem,11vw,2.7rem)}
+  .hero-copy .ctas{justify-content:flex-end}
+  .hero-copy .ctas .btn{flex:0 1 auto}
   /* retrato: enquadra a direita da foto — terapeuta e letreiro inteiros */
   .hero-img{object-position:84% 45%;animation-name:heroZoomMobile}
   @keyframes heroZoomMobile{from{transform:scale(1.01)}to{transform:scale(1.05) translateY(-.8%)}}
@@ -306,7 +340,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
 }
 @media print{
   .reveal{opacity:1!important;transform:none!important}
-  .bg,.angles,header,.progress,.mobile-nav,.scroll-cue,.hero-img{display:none!important}
+  .bg,.angles,header,.progress,.mobile-nav,.scroll-cue,.hero-img,.hero-fx{display:none!important}
   .hero{min-height:auto;padding:48px 0}
   .hero::after{display:none}
   body{background:#111;padding-bottom:0}
@@ -365,15 +399,16 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   <!-- HERO: imagem em tela cheia, texto mínimo -->
   <section class="hero" id="inicio">
     <img class="hero-img" src="hero.jpg?v=2" alt="Sala de atendimentos da parceria: a terapeuta sentada à mesa, duas poltronas laranja em primeiro plano e, no painel de madeira ao fundo, o letreiro luminoso “Corpo Forte, mente livre”" fetchpriority="high">
-    <div class="wrap">
-      <h1 class="reveal in">Corpo <span class="x">+</span> mente, no mesmo lugar.</h1>
-      <p class="hero-line reveal in" data-d="1">Terapia psicanalítica dentro da academia.</p>
-      <div class="ctas reveal in" data-d="2">
+    <div class="hero-fx" id="heroFx" aria-hidden="true"></div>
+    <div class="wrap hero-copy">
+      <h1><span class="line"><span class="line-inner">Corpo <span class="x">+</span></span></span><span class="line"><span class="line-inner">mente,</span></span><span class="line"><span class="line-inner">no mesmo</span></span><span class="line"><span class="line-inner">lugar.</span></span></h1>
+      <p class="hero-line">Terapia psicanalítica dentro da academia.</p>
+      <div class="ctas">
         <a class="btn btn-primary" href="#proposta">Ver a proposta
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16m0 0 6-6m-6 6-6-6"/></svg></a>
       </div>
-      <div class="scroll-cue" aria-hidden="true"><i></i> Role</div>
     </div>
+    <div class="scroll-cue" aria-hidden="true"><i></i> Role</div>
   </section>
 
   <!-- 1 · O QUE É O AME-SE -->
@@ -652,6 +687,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </div>
 </footer>
 
+<script src="three.min.js?v=1"></script>
 <script>
 (function(){
   "use strict";
@@ -796,6 +832,213 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
       if(el) nio.observe(el);
     });
   }
+})();
+</script>
+<script>
+/* Hero com Three.js: poeira luminosa laranja/dourada + parallax.
+   Falha de WebGL/biblioteca ou reduced-motion = hero estático, texto visível. */
+(function(){
+  "use strict";
+  var container = document.getElementById("heroFx");
+  var hero = document.getElementById("inicio");
+  if(!container || !hero) return;
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if(typeof THREE === "undefined") return;
+
+  var renderer;
+  try{
+    renderer = new THREE.WebGLRenderer({alpha:true, antialias:false, powerPreference:"low-power"});
+  }catch(e){ return; }
+  if(!renderer || !renderer.domElement) return;
+
+  var isMobile = Math.min(window.innerWidth, window.innerHeight) < 620;
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.domElement.setAttribute("aria-hidden","true");
+  container.appendChild(renderer.domElement);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(55, 1, 0.1, 60);
+  camera.position.set(0, 0, 14);
+
+  /* sprite redondo e suave para os pontos (sem quadrados duros) */
+  function makeSprite(){
+    var c = document.createElement("canvas"); c.width = c.height = 64;
+    var ctx = c.getContext("2d");
+    var g = ctx.createRadialGradient(32,32,0,32,32,32);
+    g.addColorStop(0,"rgba(255,255,255,1)");
+    g.addColorStop(0.35,"rgba(255,255,255,.55)");
+    g.addColorStop(1,"rgba(255,255,255,0)");
+    ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
+    return new THREE.CanvasTexture(c);
+  }
+  var sprite = makeSprite();
+  var palette = [
+    new THREE.Color(0xf97316), /* laranja da marca */
+    new THREE.Color(0xfb923c),
+    new THREE.Color(0xfbbf24), /* dourado do letreiro */
+    new THREE.Color(0xffd9b0)
+  ];
+
+  var group = new THREE.Group();
+  scene.add(group);
+  var layers = [];
+
+  function makeLayer(count, size, opacity, zMin, zMax){
+    var positions = new Float32Array(count * 3);
+    var colors = new Float32Array(count * 3);
+    var speeds = new Float32Array(count);
+    var phases = new Float32Array(count);
+    for(var i = 0; i < count; i++){
+      /* concentradas à esquerda, perto do texto; poucas sobre rosto/letreiro */
+      positions[i*3]   = -11 + Math.pow(Math.random(), 1.55) * 19;
+      positions[i*3+1] = -6.4 + Math.random() * 12.8;
+      positions[i*3+2] = zMin + Math.random() * (zMax - zMin);
+      var col = palette[Math.random() < 0.55 ? (Math.random() < 0.5 ? 0 : 1)
+                        : (Math.random() < 0.7 ? 2 : 3)];
+      var dim = 0.55 + Math.random() * 0.45;
+      colors[i*3] = col.r * dim; colors[i*3+1] = col.g * dim; colors[i*3+2] = col.b * dim;
+      speeds[i] = 0.14 + Math.random() * 0.4;
+      phases[i] = Math.random() * Math.PI * 2;
+    }
+    var geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(colors, 3));
+    var mat = new THREE.PointsMaterial({
+      size:size, map:sprite, vertexColors:true, transparent:true, opacity:0,
+      depthWrite:false, blending:THREE.AdditiveBlending, sizeAttenuation:true
+    });
+    var points = new THREE.Points(geo, mat);
+    points.frustumCulled = false;
+    group.add(points);
+    layers.push({points:points, mat:mat, baseSize:size, baseOpacity:opacity,
+                 speeds:speeds, phases:phases, count:count});
+  }
+  makeLayer(isMobile ? 200 : 350, 0.13, 0.5, -4.5, -0.5);  /* fundo, menores */
+  makeLayer(isMobile ? 80  : 140, 0.3,  0.72, -0.5,  3);    /* frente, maiores */
+
+  /* anéis do pulso de entrada, sincronizados com as linhas do título */
+  function makeRing(color){
+    var mesh = new THREE.Mesh(
+      new THREE.RingGeometry(0.986, 1, 96),
+      new THREE.MeshBasicMaterial({color:color, transparent:true, opacity:0,
+        side:THREE.DoubleSide, depthWrite:false, blending:THREE.AdditiveBlending})
+    );
+    mesh.position.set(-3.4, 0.5, -1);
+    scene.add(mesh);
+    return mesh;
+  }
+  var ringA = makeRing(0xf97316);
+  var ringB = makeRing(0xfbbf24);
+
+  var baseScaleX = 1;
+  function resize(){
+    var w = container.clientWidth || window.innerWidth;
+    var h = container.clientHeight || window.innerHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    var visibleH = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
+    var visibleW = visibleH * camera.aspect;
+    baseScaleX = Math.min(1, Math.max(0.3, visibleW / 22));
+    ringA.position.x = ringB.position.x = -visibleW * 0.21;
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  /* parallax: mouse no desktop; deriva automática lenta sem ponteiro (mobile) */
+  var targetX = 0, targetY = 0, hasPointer = false;
+  window.addEventListener("pointermove", function(e){
+    if(e.pointerType && e.pointerType !== "mouse") return;
+    hasPointer = true;
+    targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+  }, {passive:true});
+
+  var camX = 0, camY = 0, rotX = 0, rotY = 0;
+  var activeTime = 0, lastTs = null, rafId = null, inView = true;
+
+  function easeOutCubic(k){ return 1 - Math.pow(1 - k, 3); }
+  function clamp01(v){ return Math.min(1, Math.max(0, v)); }
+
+  function frame(ts){
+    rafId = requestAnimationFrame(frame);
+    if(lastTs === null) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    activeTime += dt;
+    var t = activeTime;
+
+    /* pulso de entrada (~1,5s): partículas expandem e assentam com o texto */
+    var intro = easeOutCubic(clamp01(t / 1.5));
+    var spread = 0.86 + 0.14 * intro;
+    group.scale.set(baseScaleX * spread, spread, 1);
+    layers.forEach(function(L){
+      L.mat.opacity = L.baseOpacity * (0.1 + 0.9 * intro);
+      L.mat.size = L.baseSize * (1.7 - 0.7 * intro);
+    });
+    [[ringA, 0.15], [ringB, 0.5]].forEach(function(pair){
+      var k = clamp01((t - pair[1]) / 1.6);
+      var e = easeOutCubic(k);
+      /* no mobile o pulso fica contido, sem cruzar rosto/letreiro */
+      var s = 0.4 + e * (isMobile ? 2.4 : 6.2);
+      pair[0].scale.set(s, s, 1);
+      pair[0].material.opacity = (k <= 0 || k >= 1) ? 0
+        : (isMobile ? 0.16 : 0.28) * Math.sin(k * Math.PI);
+    });
+
+    /* subida lenta + balanço lateral */
+    var boost = 1 + 2.2 * (1 - intro);
+    layers.forEach(function(L){
+      var pos = L.points.geometry.attributes.position;
+      var arr = pos.array;
+      for(var i = 0; i < L.count; i++){
+        arr[i*3+1] += L.speeds[i] * boost * dt;
+        arr[i*3]   += Math.sin(t * 0.6 + L.phases[i]) * 0.14 * dt;
+        if(arr[i*3+1] > 6.6){ arr[i*3+1] = -6.6; }
+        if(arr[i*3] > 8.4){ arr[i*3] = -11; }
+        if(arr[i*3] < -11.4){ arr[i*3] = 8; }
+      }
+      pos.needsUpdate = true;
+    });
+
+    /* parallax suave (lerp) + reação ao scroll inicial */
+    var tx = hasPointer ? targetX : Math.sin(t * 0.22) * 0.4;
+    var ty = hasPointer ? targetY : Math.cos(t * 0.17) * 0.25;
+    var scrollK = clamp01(window.scrollY / Math.max(1, window.innerHeight));
+    camX += (tx * 0.9 - camX) * 0.045;
+    camY += (-ty * 0.55 + scrollK * 1.3 - camY) * 0.045;
+    rotY += (tx * 0.06 - rotY) * 0.045;
+    rotX += (-ty * 0.04 - rotX) * 0.045;
+    camera.position.x = camX;
+    camera.position.y = camY;
+    camera.lookAt(0, 0, 0);
+    group.rotation.y = rotY;
+    group.rotation.x = rotX;
+    group.position.y = scrollK * 2.1;
+    container.style.opacity = String(1 - scrollK * 0.85);
+
+    renderer.render(scene, camera);
+  }
+  function start(){
+    if(rafId === null && inView && !document.hidden){
+      lastTs = null;
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+  function stop(){
+    if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
+  }
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      inView = entries[0].isIntersecting;
+      if(inView) start(); else stop();
+    }, {threshold:0}).observe(hero);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) stop(); else start();
+  });
+  start();
 })();
 </script>
 </body>
