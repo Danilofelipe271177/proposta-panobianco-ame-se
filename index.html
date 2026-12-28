@@ -9,7 +9,7 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Academia Panobianco × AME-SE — Corpo Forte, mente livre">
 <meta property="og:description" content="A primeira academia que acolhe seu corpo, escuta sua mente e transforma sua vida.">
-<meta property="og:image" content="https://danilofelipe271177.github.io/proposta-panobianco-ame-se/hero.jpg">
+<meta property="og:image" content="https://danilofelipe271177.github.io/proposta-panobianco-ame-se/hero.jpg?v=2">
 <meta property="og:url" content="https://danilofelipe271177.github.io/proposta-panobianco-ame-se/">
 <meta name="twitter:card" content="summary_large_image">
 
@@ -290,7 +290,9 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   .grid2,.grid3,.preco-grid,.fluxo,.resultados,.neila,.stats{grid-template-columns:1fr}
   .preco.featured{grid-column:auto;order:0}
   .hero{padding:110px 0 calc(122px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  .hero-img{object-position:50% 40%}
+  /* retrato: enquadra a direita da foto — terapeuta e letreiro inteiros */
+  .hero-img{object-position:84% 45%;animation-name:heroZoomMobile}
+  @keyframes heroZoomMobile{from{transform:scale(1.01)}to{transform:scale(1.05) translateY(-.8%)}}
   .scroll-cue{display:none}
   .beneficio-top{grid-template-columns:1fr;text-align:left}
   .beneficio .zero{text-align:left;padding:0}
@@ -362,7 +364,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
 <main>
   <!-- HERO: imagem em tela cheia, texto mínimo -->
   <section class="hero" id="inicio">
-    <img class="hero-img" src="hero.jpg" alt="Sala de atendimentos da parceria: mesa central, duas poltronas laranja e, no painel de madeira ao fundo, o letreiro luminoso “Corpo Forte, mente livre”" fetchpriority="high">
+    <img class="hero-img" src="hero.jpg?v=2" alt="Sala de atendimentos da parceria: a terapeuta sentada à mesa, duas poltronas laranja em primeiro plano e, no painel de madeira ao fundo, o letreiro luminoso “Corpo Forte, mente livre”" fetchpriority="high">
     <div class="wrap">
       <h1 class="reveal in">Corpo <span class="x">+</span> mente, no mesmo lugar.</h1>
       <p class="hero-line reveal in" data-d="1">Terapia psicanalítica dentro da academia.</p>
