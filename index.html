@@ -338,6 +338,114 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   .wrap{width:calc(100% - 28px)}
   .ctas .btn{flex:1 1 auto}
 }
+/* ============ personagem-guia 3D: sai da mesa do hero e aponta cada seção ============ */
+:root{--guide-reserve:clamp(250px,24vw,340px)}
+/* faixa lateral reservada: o conteúdo nunca fica atrás dela */
+html.guide-ready section.guide-left .wrap{padding-left:var(--guide-reserve)}
+html.guide-ready section.guide-right .wrap{padding-right:var(--guide-reserve)}
+.guide{position:fixed;left:0;top:0;z-index:45;width:270px;height:628px;pointer-events:none;
+  opacity:0;perspective:1000px;will-change:transform,opacity}
+.guide-shadow{position:absolute;left:13%;right:13%;bottom:-4px;height:30px;border-radius:50%;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,transparent 72%);
+  filter:blur(5px);will-change:transform,opacity}
+.guide-body{position:absolute;inset:0;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
+.guide-body img.pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
+  opacity:0;transform:scale(.965) translateY(6px);transition:opacity .38s var(--ease),transform .45s var(--ease);
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.5))}
+.guide-body img.pose.on{opacity:1;transform:scale(1) translateY(0)}
+/* ponto de luz na ponta do dedo / palma que aponta */
+.guide-light{position:absolute;width:0;height:0;z-index:3;opacity:var(--glow,0);pointer-events:none}
+.guide-light .beam{position:absolute;left:0;top:0;width:118px;height:38px;transform-origin:0 50%;
+  transform:translateY(-50%) rotate(var(--beam-angle,-9deg)) scaleX(var(--beam-scale,1));
+  background:radial-gradient(ellipse 90% 62% at 0% 50%,rgba(255,214,150,.75),rgba(251,146,60,.34) 42%,rgba(249,115,22,.12) 68%,transparent 78%);
+  clip-path:polygon(0 40%,100% 2%,100% 98%,0 60%);filter:blur(1.5px)}
+.guide-light .core{position:absolute;left:0;top:0;width:15px;height:15px;border-radius:50%;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,#fff 0%,#ffe3b3 34%,#fb923c 62%,rgba(249,115,22,0) 78%);
+  box-shadow:0 0 14px 5px rgba(251,191,36,.85),0 0 38px 16px rgba(249,115,22,.5),0 0 84px 34px rgba(249,115,22,.24);
+  animation:guideCore 1.7s ease-in-out infinite}
+@keyframes guideCore{0%,100%{scale:1}50%{scale:1.28}}
+.guide-light .ring{position:absolute;left:0;top:0;width:20px;height:20px;border-radius:50%;
+  border:2px solid rgba(251,191,36,.85);transform:translate(-50%,-50%);animation:guideRing 1.9s ease-out infinite}
+.guide-light .ring.r2{animation-delay:.95s}
+@keyframes guideRing{0%{scale:.55;opacity:.95}70%{opacity:.28}100%{scale:2.9;opacity:0}}
+.guide-light .spark{position:absolute;left:0;top:0;width:4px;height:4px;border-radius:50%;background:#ffd9a0;
+  box-shadow:0 0 8px 2px rgba(251,191,36,.8);animation:guideSpark 1.5s ease-in-out infinite alternate}
+.guide-light .s1{--sx:16px;--sy:-15px}
+.guide-light .s2{--sx:-13px;--sy:-19px;animation-delay:.35s}
+.guide-light .s3{--sx:21px;--sy:9px;animation-delay:.7s}
+.guide-light .s4{--sx:-18px;--sy:13px;animation-delay:1.05s}
+@keyframes guideSpark{from{transform:translate(0,0) scale(.6);opacity:.25}
+  to{transform:translate(var(--sx),var(--sy)) scale(1.25);opacity:1}}
+/* segunda mão (pose duas-mãos): brilho menor na ponta do outro dedo */
+.guide-light.minor{display:none;left:70%;top:29.5%}
+.guide[data-pose="duas"] .guide-light.minor{display:block}
+.guide-light.minor .core{width:10px;height:10px}
+.guide-light.minor .beam{width:64px;height:24px;--beam-angle:-4deg}
+/* grades internas cabem no painel estreitado pela faixa da personagem */
+html.guide-ready .grid2,html.guide-ready .fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}
+/* 2 colunas nos blocos de cards: com a faixa da personagem, 3 colunas
+   estreitam demais e títulos longos (EMPODERAMENTO, ACOMPANHAMENTO)
+   quebravam no meio da palavra com a fonte fallback mais larga */
+html.guide-ready .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.guide-ready .grid3>*:last-child{grid-column:1/-1}
+html.guide-ready .preco-grid,html.guide-ready .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+html.guide-ready .resultados{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.guide-ready .neila{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+html.guide-ready .beneficio-top{grid-template-columns:minmax(0,1fr) auto}
+html.guide-ready .card,html.guide-ready .preco,html.guide-ready .stat,
+html.guide-ready .resultado,html.guide-ready .cred{min-width:0}
+html.guide-ready h2{font-size:clamp(2.1rem,4.6vw,3.4rem)}
+/* nenhuma palavra quebra no meio: sem hifenização automática nos títulos
+   (o navegador quebrava sem mostrar hífen); o tamanho/grade garantem o encaixe */
+html.guide-ready h1,html.guide-ready h2,html.guide-ready .card h3,
+html.guide-ready .preco h3,html.guide-ready .step h3,html.guide-ready .subhead,
+html.guide-ready .resultado h3,html.guide-ready .cred h3{
+  hyphens:none;overflow-wrap:normal;word-break:normal}
+html.guide-ready .card h3{font-size:clamp(1.04rem,1.22vw,1.14rem);letter-spacing:.01em}
+html.guide-ready .stat .v{font-size:clamp(1.7rem,3vw,2.3rem);white-space:nowrap}
+html.guide-ready .preco{padding:26px 22px}
+html.guide-ready .preco h3{font-size:1.38rem}
+html.guide-ready .valor{font-size:clamp(2.35rem,3.2vw,2.85rem);white-space:nowrap;line-height:1.02}
+html.guide-ready .valor small{display:block;font-size:1rem;letter-spacing:.04em;margin-top:2px}
+html.guide-ready .tag{font-size:.68rem;letter-spacing:.09em;padding:5px 11px;white-space:nowrap}
+html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6px}
+@media(max-width:1280px){.angles{display:none}}
+@media(max-width:1024px){
+  :root{--guide-reserve:205px}
+  html.guide-ready .grid3,html.guide-ready .preco-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){html.guide-ready .neila{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:768px){
+  :root{--guide-reserve:clamp(92px,25vw,118px)}
+  .guide-light .beam{width:74px;height:28px}
+  .guide-light.minor .beam{width:44px}
+  /* fonte fluida menor: DIFERENCIADO/TRANSPARENTE cabem inteiros
+     no painel estreitado pela faixa, mesmo com a fallback larga */
+  html.guide-ready h2{font-size:clamp(1.35rem,6.2vw,1.75rem)}
+  html.guide-ready .kicker{font-size:.68rem;letter-spacing:.18em}
+  html.guide-ready .lead{font-size:1.02rem}
+  html.guide-ready .card,html.guide-ready .preco{padding:20px}
+  html.guide-ready .panel{padding:24px 18px}
+  html.guide-ready .timeline{padding-left:50px}
+  html.guide-ready .step .dot{left:-50px;width:42px;height:42px}
+  html.guide-ready .step h3{font-size:1.35rem}
+  html.guide-ready .valor{font-size:2.45rem}
+  html.guide-ready .beneficio .zero .v{font-size:3rem}
+  html.guide-ready .resultado{padding:18px;gap:12px}
+  html.guide-ready .cred{padding:16px;gap:12px}
+  html.guide-ready .grid2,html.guide-ready .grid3,html.guide-ready .preco-grid,
+  html.guide-ready .fluxo,html.guide-ready .resultados,html.guide-ready .neila,
+  html.guide-ready .stats,html.guide-ready .beneficio-top{grid-template-columns:minmax(0,1fr)}
+  html.guide-ready .card h3{font-size:1.08rem}
+  html.guide-ready .valor{font-size:2.3rem}
+  html.guide-ready .preco{padding:22px 18px}
+}
+@media print{
+  .guide{display:none!important}
+  html.guide-ready section.guide-left .wrap,
+  html.guide-ready section.guide-right .wrap{padding-left:0;padding-right:0}
+}
 @media print{
   .reveal{opacity:1!important;transform:none!important}
   .bg,.angles,header,.progress,.mobile-nav,.scroll-cue,.hero-img,.hero-fx{display:none!important}
@@ -395,6 +503,24 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   <a href="#passos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Passos</a>
 </nav>
 
+<!-- personagem-guia: levanta da mesa do hero e aponta cada seção (decorativa) -->
+<div class="guide" id="guide" data-pose="direita" aria-hidden="true">
+  <div class="guide-shadow" id="guideShadow"></div>
+  <div class="guide-body" id="guideBody">
+    <img class="pose on" data-pose="direita" src="aponta-direita.png" alt="" draggable="false" fetchpriority="low">
+    <img class="pose" data-pose="esquerda" src="aponta-esquerda.png" alt="" draggable="false" loading="lazy">
+    <img class="pose" data-pose="duas" src="aponta-duas-maos.png" alt="" draggable="false" loading="lazy">
+    <img class="pose" data-pose="apresenta" src="apresenta.png" alt="" draggable="false" loading="lazy">
+    <div class="guide-light" id="guideLight">
+      <i class="beam"></i><i class="ring r1"></i><i class="ring r2"></i><b class="core"></b>
+      <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
+    </div>
+    <div class="guide-light minor" id="guideLight2">
+      <i class="beam"></i><i class="ring r1"></i><b class="core"></b>
+    </div>
+  </div>
+</div>
+
 <main>
   <!-- HERO: imagem em tela cheia, texto mínimo -->
   <section class="hero" id="inicio">
@@ -412,7 +538,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 1 · O QUE É O AME-SE -->
-  <section id="proposta">
+  <section id="proposta" class="guide-left">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">01</span> O que é o AME-SE</div>
       <h2>Onde o silêncio<br>dá lugar <em>à voz</em></h2>
@@ -435,7 +561,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 2 · A PARCERIA -->
-  <section id="parceria">
+  <section id="parceria" class="guide-right">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">02</span> A parceria</div>
       <h2>Panobianco <em>×</em> AME-SE</h2>
@@ -471,7 +597,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 3 · NEILA QUEIROZ -->
-  <section id="neila">
+  <section id="neila" class="guide-left">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">03</span> Quem conduz</div>
       <div class="neila">
@@ -504,7 +630,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 4 · SERVIÇOS -->
-  <section id="servicos">
+  <section id="servicos" class="guide-right">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">04</span> Serviços e programação</div>
       <h2>Cuidado que vai<br>além <em>do treino</em></h2>
@@ -558,7 +684,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 5 · VALORES -->
-  <section id="valores">
+  <section id="valores" class="guide-left">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">05</span> Oferta para alunos</div>
       <h2>Valor diferenciado,<br>repartição <em>transparente</em></h2>
@@ -594,7 +720,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
           <div class="valor">R$ <span data-count="140">140</span><small>,00 / sessão</small></div>
           <p class="sub">Pago diretamente à terapeuta, sem intervenção da academia nos valores.</p>
           <div class="split">
-            <div class="bar"><i class="a" data-w="100">R$ 140 · direto à terapeuta</i></div>
+            <div class="bar"><i class="a" data-w="100">R$ 140 · direto</i></div>
             <div class="legend"><span><b>100%</b> para a terapeuta</span><span>E para os <b>funcionários</b>, gratuito: 1 + 3 sessões por mês</span></div>
           </div>
         </article>
@@ -614,7 +740,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 6 · RESULTADOS -->
-  <section id="resultados">
+  <section id="resultados" class="guide-right">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">06</span> Resultados esperados</div>
       <h2>Um time cuidado<br>cuida <em>melhor</em></h2>
@@ -640,7 +766,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- 7 · PRÓXIMOS PASSOS -->
-  <section id="passos">
+  <section id="passos" class="guide-left">
     <div class="wrap"><div class="panel reveal">
       <div class="kicker"><span class="num">07</span> Próximos passos</div>
       <h2>Da proposta<br>ao <em>lançamento</em></h2>
@@ -666,7 +792,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   </section>
 
   <!-- FECHO -->
-  <section class="fecho">
+  <section class="fecho guide-left" id="fecho">
     <div class="wrap">
       <span class="eyebrow reveal">Academia Panobianco × AME-SE</span>
       <p class="assinatura reveal" data-d="1">Corpo Forte, mente livre</p>
@@ -1034,6 +1160,228 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
       inView = entries[0].isIntersecting;
       if(inView) start(); else stop();
     }, {threshold:0}).observe(hero);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.hidden) stop(); else start();
+  });
+  start();
+})();
+</script>
+<script>
+/* Personagem-guia 3D: levanta da mesa do hero ao rolar e, em cada seção,
+   desliza para a faixa lateral livre trocando de pose e apontando — com
+   ponto de luz na mão — para o elemento que está aparecendo.
+   Sem JS ela não aparece e o conteúdo segue inteiro (decorativa). */
+(function(){
+  "use strict";
+  var guide = document.getElementById("guide");
+  var body = document.getElementById("guideBody");
+  var shadow = document.getElementById("guideShadow");
+  var light = document.getElementById("guideLight");
+  var hero = document.getElementById("inicio");
+  if(!guide || !body || !hero) return;
+  document.documentElement.classList.add("guide-ready");
+
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var imgs = {};
+  guide.querySelectorAll("img.pose").forEach(function(img){
+    imgs[img.getAttribute("data-pose")] = img;
+  });
+
+  /* ponta do dedo/palma em % da imagem de cada pose + direção do feixe */
+  var LIGHT = {
+    direita:   {x:98, y:21,   angle:-9,  beam:1},
+    esquerda:  {x:2,  y:20,   angle:190, beam:1},
+    duas:      {x:98, y:22,   angle:-6,  beam:1},
+    apresenta: {x:93, y:29,   angle:-16, beam:.62}
+  };
+  /* jornada: lado livre, pose e o elemento concreto que ela aponta */
+  var STATES = [
+    {id:"proposta",   side:"left",  pose:"direita",   flip:1,  target:"#proposta h2"},
+    {id:"parceria",   side:"right", pose:"esquerda",  flip:1,  target:"#parceria h2"},
+    {id:"neila",      side:"left",  pose:"duas",      flip:1,  target:"#neila h2"},
+    {id:"servicos",   side:"right", pose:"esquerda",  flip:1,  target:"#servicos .beneficio"},
+    {id:"valores",    side:"left",  pose:"direita",   flip:1,  target:"#valores .preco.featured"},
+    {id:"resultados", side:"right", pose:"apresenta", flip:-1, target:"#resultados .resultados"},
+    {id:"passos",     side:"left",  pose:"direita",   flip:1,  target:"#passos .step"},
+    {id:"fecho",      side:"left",  pose:"apresenta", flip:1,  target:"#fecho .ctas"}
+  ];
+  STATES.forEach(function(st){
+    st.el = document.getElementById(st.id);
+    st.targetEl = document.querySelector(st.target);
+  });
+  STATES = STATES.filter(function(st){ return st.el && st.targetEl; });
+  if(!STATES.length) return;
+  var footer = document.querySelector("footer");
+
+  function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+  function smooth(k){ k = clamp(k,0,1); return k*k*(3-2*k); }
+  function lerp(a,b,k){ return a + (b-a)*k; }
+
+  var vw=0, vh=0, gw=0, gh=0, mobile=false;
+  function measure(){
+    vw = window.innerWidth; vh = window.innerHeight;
+    mobile = vw <= 768;
+    if(mobile)      gh = Math.min(vh*0.38, vw*0.88, 350);
+    else if(vw<=1024) gh = Math.min(vh*0.54, 470);
+    else            gh = Math.min(vh*0.64, 660);
+    gh = Math.max(200, Math.min(gh, vh*0.74));
+    gw = gh * 0.43;
+    guide.style.width = gw + "px";
+    guide.style.height = gh + "px";
+  }
+  measure();
+  window.addEventListener("resize", measure);
+
+  function sideX(side){
+    var wrapW = Math.min(1180, vw - (mobile ? 28 : 40));
+    var wrapLeft = (vw - wrapW) / 2;
+    var reserve = mobile ? clamp(vw*0.25, 92, 118)
+                : vw <= 1024 ? 205
+                : clamp(vw*0.24, 250, 340);
+    var x = side === "left"
+      ? wrapLeft + (reserve - gw) / 2
+      : vw - wrapLeft - reserve + (reserve - gw) / 2;
+    return clamp(x, 2, Math.max(2, vw - gw - 2));
+  }
+
+  var curPose = null, flipTarget = 1, flipCur = 1;
+  function setPose(name, flip){
+    flipTarget = flip;
+    if(name === curPose) return;
+    curPose = name;
+    guide.setAttribute("data-pose", name);
+    Object.keys(imgs).forEach(function(k){
+      imgs[k].classList.toggle("on", k === name);
+    });
+    var L = LIGHT[name];
+    light.style.left = L.x + "%";
+    light.style.top = L.y + "%";
+    light.style.setProperty("--beam-angle", L.angle + "deg");
+    light.style.setProperty("--beam-scale", L.beam);
+  }
+
+  /* parallax do mouse (só desktop com ponteiro fino) */
+  var mouseX = 0, mouseY = 0, mouseTX = 0, mouseTY = 0;
+  if(!reduced && window.matchMedia("(pointer:fine)").matches){
+    window.addEventListener("pointermove", function(e){
+      mouseTX = (e.clientX / Math.max(1,vw) - 0.5) * 2;
+      mouseTY = (e.clientY / Math.max(1,vh) - 0.5) * 2;
+    }, {passive:true});
+  }
+
+  function desired(){
+    var scrollY = window.scrollY;
+    /* seção ativa: a última cujo topo já passou de 58% da tela */
+    var st = STATES[0];
+    for(var i=0;i<STATES.length;i++){
+      if(STATES[i].el.getBoundingClientRect().top <= vh*0.58) st = STATES[i];
+    }
+    var L = LIGHT[st.pose];
+    var rect = st.targetEl.getBoundingClientRect();
+    var minTop = mobile ? 86 : 100;
+    var maxTop = Math.max(minTop, vh - gh - (mobile ? 108 : 20));
+    var d = {
+      state: st,
+      x: sideX(st.side),
+      /* o dedo acompanha o alvo enquanto ele atravessa a tela */
+      y: clamp(rect.top + rect.height/2 - gh*L.y/100, minTop, maxTop),
+      opacity: 1, scale: 1
+    };
+
+    /* saída do hero: surge da posição sentada à mesa e vem para a lateral */
+    var heroH = hero.offsetHeight || vh;
+    var k = smooth(scrollY / (heroH * 0.68));
+    if(k < 1){
+      var first = STATES[0];
+      var fRect = first.targetEl.getBoundingClientRect();
+      var fY = clamp(fRect.top + fRect.height/2 - gh*LIGHT[first.pose].y/100, minTop, maxTop);
+      var seatX = mobile ? clamp(vw*0.17 - gw/2, 0, vw-gw) : vw*0.62 - gw/2;
+      var seatY = vh * (mobile ? 0.28 : 0.30);
+      d.state = first;
+      d.x = lerp(seatX, sideX(first.side), k);
+      d.y = lerp(seatY, fY, k);
+      d.opacity = smooth((k - 0.04) / 0.45);
+      d.scale = lerp(0.55, 1, k);
+    }
+
+    /* no rodapé ela se despede para não cobrir a assinatura */
+    if(footer){
+      var fTop = footer.getBoundingClientRect().top;
+      if(fTop < vh * 0.92){
+        var fade = clamp((fTop - vh*0.55) / (vh*0.37), 0, 1);
+        d.opacity *= fade;
+        d.y += (1 - fade) * 44;
+      }
+    }
+    return d;
+  }
+
+  var cur = null, lastTs = null, rafId = null, lastScroll = window.scrollY, scrollVel = 0;
+  var startT = performance.now();
+
+  function frame(ts){
+    rafId = requestAnimationFrame(frame);
+    if(lastTs === null) lastTs = ts;
+    var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    lastTs = ts;
+    var t = (ts - startT) / 1000;
+
+    var d = desired();
+    setPose(d.state.pose, d.state.flip);
+
+    if(cur === null){
+      /* recarregou no meio da página: já nasce no lugar, sem voar da mesa */
+      cur = {x:d.x, y:d.y, opacity: window.scrollY > 10 ? d.opacity : 0, scale:d.scale};
+      flipCur = flipTarget;
+    }
+    var f = reduced ? 1 : 1 - Math.exp(-dt * 6.2);
+    var fFast = reduced ? 1 : 1 - Math.exp(-dt * 6.5);
+    cur.x += (d.x - cur.x) * f;
+    cur.y += (d.y - cur.y) * f;
+    cur.opacity += (d.opacity - cur.opacity) * fFast;
+    cur.scale += (d.scale - cur.scale) * f;
+    flipCur += (flipTarget - flipCur) * (reduced ? 1 : 1 - Math.exp(-dt * 5.2));
+    mouseX += (mouseTX - mouseX) * 0.05;
+    mouseY += (mouseTY - mouseY) * 0.05;
+
+    var sy = window.scrollY;
+    scrollVel += ((sy - lastScroll) / Math.max(1, dt*60) - scrollVel) * 0.12;
+    lastScroll = sy;
+
+    /* arco + encolhimento leve ao atravessar de um lado para o outro */
+    var travel = clamp(Math.abs(d.x - cur.x) / Math.max(1, vw), 0, 1);
+    var lift = reduced ? 0 : travel * 38;
+    var bob = reduced ? 0 : Math.sin(t * 1.6) * 5;
+    var pop = 1 - travel * 0.07;
+    var rotY = reduced ? 0 : clamp((d.x - cur.x) / 260, -1, 1) * -16 + mouseX * 7;
+    var tilt = reduced ? 0 : clamp(scrollVel * 0.05, -2.2, 2.2) + clamp((d.x - cur.x) / 600, -1, 1) * 2;
+
+    guide.style.opacity = (cur.opacity * (1 - travel * 0.38)).toFixed(3);
+    guide.style.visibility = cur.opacity < 0.01 ? "hidden" : "visible";
+    guide.style.transform = "translate3d(" + (cur.x + mouseX*6).toFixed(1) + "px," +
+      (cur.y + bob - lift + mouseY*4).toFixed(1) + "px,0)";
+    body.style.transform = "rotateY(" + rotY.toFixed(2) + "deg) rotateZ(" + tilt.toFixed(2) +
+      "deg) scaleX(" + (flipCur * cur.scale * pop).toFixed(4) + ") scaleY(" +
+      (cur.scale * pop).toFixed(4) + ")";
+    if(shadow){
+      var shScale = cur.scale * (1 - travel*0.25) * (reduced ? 1 : 1 - Math.sin(t*1.6)*0.05);
+      shadow.style.transform = "scaleX(" + shScale.toFixed(3) + ")";
+      shadow.style.opacity = (0.85 * cur.opacity).toFixed(3);
+    }
+    /* a luz acende de verdade quando ela chega e aponta */
+    var dist = Math.hypot(d.x - cur.x, d.y - cur.y);
+    var settled = 1 - clamp(dist / 280, 0, 1);
+    guide.style.setProperty("--glow", (cur.opacity * (0.35 + 0.65*settled)).toFixed(3));
+  }
+  function start(){
+    if(rafId === null && !document.hidden){
+      lastTs = null;
+      rafId = requestAnimationFrame(frame);
+    }
+  }
+  function stop(){
+    if(rafId !== null){ cancelAnimationFrame(rafId); rafId = null; }
   }
   document.addEventListener("visibilitychange", function(){
     if(document.hidden) stop(); else start();
