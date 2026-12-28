@@ -18,6 +18,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<!-- poses da personagem pré-carregadas: a troca nunca espera download -->
+<link rel="preload" as="image" href="aponta-direita.png?v=2">
+<link rel="preload" as="image" href="aponta-esquerda.png?v=2">
+<link rel="preload" as="image" href="aponta-duas-maos.png?v=2">
+<link rel="preload" as="image" href="apresenta.png?v=2">
 <style>
 /* ============ tokens (UI/UX Pro Max: Vibrant & Block-based, dark) ============ */
 :root{
@@ -349,10 +354,17 @@ html.guide-ready section.guide-right .wrap{padding-right:var(--guide-reserve)}
   background:radial-gradient(ellipse at center,rgba(0,0,0,.62),rgba(0,0,0,.28) 55%,transparent 72%);
   filter:blur(5px);will-change:transform,opacity}
 .guide-body{position:absolute;inset:0;transform-origin:50% 100%;transform-style:preserve-3d;will-change:transform}
-.guide-body img.pose{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;
-  opacity:0;transform:scale(.965) translateY(6px);transition:opacity .38s var(--ease),transform .45s var(--ease);
-  filter:drop-shadow(0 18px 28px rgba(0,0,0,.5))}
-.guide-body img.pose.on{opacity:1;transform:scale(1) translateY(0)}
+/* altura idêntica nas 4 poses (pés alinhados na base, sem pulo de escala);
+   a largura varia com o braço estendido e transborda poucos px da caixa.
+   Troca de pose: crossfade longo e macio, as duas sobrepostas, com leve
+   escala/deslocamento e desfoque que assenta — ela se move, não corta. */
+.guide-body img.pose{position:absolute;top:0;left:50%;height:100%;width:auto;max-width:none;
+  opacity:0;transform:translateX(-50%) scale(.98) translateY(10px);
+  transition:opacity .85s var(--ease),transform .95s var(--ease),filter .85s var(--ease);
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.5)) blur(2px);
+  will-change:opacity,transform}
+.guide-body img.pose.on{opacity:1;transform:translateX(-50%) scale(1) translateY(0);
+  filter:drop-shadow(0 18px 28px rgba(0,0,0,.5)) blur(0px)}
 /* ponto de luz na ponta do dedo / palma que aponta */
 .guide-light{position:absolute;width:0;height:0;z-index:3;opacity:var(--glow,0);pointer-events:none}
 .guide-light .beam{position:absolute;left:0;top:0;width:118px;height:38px;transform-origin:0 50%;
@@ -377,11 +389,11 @@ html.guide-ready section.guide-right .wrap{padding-right:var(--guide-reserve)}
 .guide-light .s4{--sx:-18px;--sy:13px;animation-delay:1.05s}
 @keyframes guideSpark{from{transform:translate(0,0) scale(.6);opacity:.25}
   to{transform:translate(var(--sx),var(--sy)) scale(1.25);opacity:1}}
-/* segunda mão (pose duas-mãos): brilho menor na ponta do outro dedo */
-.guide-light.minor{display:none;left:70%;top:29.5%}
-.guide[data-pose="duas"] .guide-light.minor{display:block}
+/* segunda mão (pose duas-mãos): brilho menor na ponta do outro dedo;
+   a opacidade é animada no JS (acende/apaga macio, sem piscar) */
+.guide-light.minor{left:70.9%;top:24%;opacity:0}
 .guide-light.minor .core{width:10px;height:10px}
-.guide-light.minor .beam{width:64px;height:24px;--beam-angle:-4deg}
+.guide-light.minor .beam{width:64px;height:24px;--beam-angle:-3deg}
 /* grades internas cabem no painel estreitado pela faixa da personagem */
 html.guide-ready .grid2,html.guide-ready .fluxo{grid-template-columns:repeat(2,minmax(0,1fr))}
 /* 2 colunas nos blocos de cards: com a faixa da personagem, 3 colunas
@@ -507,10 +519,10 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
 <div class="guide" id="guide" data-pose="direita" aria-hidden="true">
   <div class="guide-shadow" id="guideShadow"></div>
   <div class="guide-body" id="guideBody">
-    <img class="pose on" data-pose="direita" src="aponta-direita.png" alt="" draggable="false" fetchpriority="low">
-    <img class="pose" data-pose="esquerda" src="aponta-esquerda.png" alt="" draggable="false" loading="lazy">
-    <img class="pose" data-pose="duas" src="aponta-duas-maos.png" alt="" draggable="false" loading="lazy">
-    <img class="pose" data-pose="apresenta" src="apresenta.png" alt="" draggable="false" loading="lazy">
+    <img class="pose on" data-pose="direita" src="aponta-direita.png?v=2" alt="" draggable="false" decoding="async">
+    <img class="pose" data-pose="esquerda" src="aponta-esquerda.png?v=2" alt="" draggable="false" decoding="async">
+    <img class="pose" data-pose="duas" src="aponta-duas-maos.png?v=2" alt="" draggable="false" decoding="async">
+    <img class="pose" data-pose="apresenta" src="apresenta.png?v=2" alt="" draggable="false" decoding="async">
     <div class="guide-light" id="guideLight">
       <i class="beam"></i><i class="ring r1"></i><i class="ring r2"></i><b class="core"></b>
       <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span><span class="spark s4"></span>
@@ -1178,6 +1190,7 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   var body = document.getElementById("guideBody");
   var shadow = document.getElementById("guideShadow");
   var light = document.getElementById("guideLight");
+  var light2 = document.getElementById("guideLight2");
   var hero = document.getElementById("inicio");
   if(!guide || !body || !hero) return;
   document.documentElement.classList.add("guide-ready");
@@ -1188,12 +1201,13 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
     imgs[img.getAttribute("data-pose")] = img;
   });
 
-  /* ponta do dedo/palma em % da imagem de cada pose + direção do feixe */
+  /* ponta do dedo/palma das poses novas, em % da caixa da personagem
+     (imagem em altura cheia, centrada; dedo medido no recorte) + feixe */
   var LIGHT = {
-    direita:   {x:98, y:21,   angle:-9,  beam:1},
-    esquerda:  {x:2,  y:20,   angle:190, beam:1},
-    duas:      {x:98, y:22,   angle:-6,  beam:1},
-    apresenta: {x:93, y:29,   angle:-16, beam:.62}
+    direita:   {x:101,  y:22.5, angle:-9,  beam:1},
+    esquerda:  {x:0.9,  y:20.5, angle:188, beam:1},
+    duas:      {x:99.5, y:21.5, angle:-6,  beam:1},
+    apresenta: {x:92.9, y:26.5, angle:-16, beam:.62}
   };
   /* jornada: lado livre, pose e o elemento concreto que ela aponta */
   var STATES = [
@@ -1246,19 +1260,29 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   }
 
   var curPose = null, flipTarget = 1, flipCur = 1;
+  /* a luz não teleporta: viaja de uma mão à outra com lerp no frame,
+     apagando macio na troca e reacendendo ao chegar */
+  var lightCur = null, lightTarget = null, poseChangedAt = -1e9;
   function setPose(name, flip){
     flipTarget = flip;
     if(name === curPose) return;
+    var first = curPose === null;
     curPose = name;
     guide.setAttribute("data-pose", name);
     Object.keys(imgs).forEach(function(k){
       imgs[k].classList.toggle("on", k === name);
+      imgs[k].style.zIndex = k === name ? 2 : 1; /* a que entra sobre a que sai */
     });
     var L = LIGHT[name];
-    light.style.left = L.x + "%";
-    light.style.top = L.y + "%";
-    light.style.setProperty("--beam-angle", L.angle + "deg");
-    light.style.setProperty("--beam-scale", L.beam);
+    lightTarget = {x:L.x, y:L.y, angle:L.angle, beam:L.beam};
+    if(first || !lightCur){
+      lightCur = {x:L.x, y:L.y, angle:L.angle, beam:L.beam};
+    } else {
+      /* feixe gira pelo caminho mais curto até a nova direção */
+      while(lightTarget.angle - lightCur.angle > 180) lightTarget.angle -= 360;
+      while(lightTarget.angle - lightCur.angle < -180) lightTarget.angle += 360;
+      poseChangedAt = performance.now();
+    }
   }
 
   /* parallax do mouse (só desktop com ponteiro fino) */
@@ -1318,6 +1342,7 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   }
 
   var cur = null, lastTs = null, rafId = null, lastScroll = window.scrollY, scrollVel = 0;
+  var glowCur = 0, minorCur = 0;
   var startT = performance.now();
 
   function frame(ts){
@@ -1335,15 +1360,16 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
       cur = {x:d.x, y:d.y, opacity: window.scrollY > 10 ? d.opacity : 0, scale:d.scale};
       flipCur = flipTarget;
     }
-    var f = reduced ? 1 : 1 - Math.exp(-dt * 6.2);
-    var fFast = reduced ? 1 : 1 - Math.exp(-dt * 6.5);
-    cur.x += (d.x - cur.x) * f;
-    cur.y += (d.y - cur.y) * f;
-    cur.opacity += (d.opacity - cur.opacity) * fFast;
-    cur.scale += (d.scale - cur.scale) * f;
-    flipCur += (flipTarget - flipCur) * (reduced ? 1 : 1 - Math.exp(-dt * 5.2));
-    mouseX += (mouseTX - mouseX) * 0.05;
-    mouseY += (mouseTY - mouseY) * 0.05;
+    /* deslizamento longo e macio (~1,1s até assentar ao trocar de lado),
+       acompanhamento vertical um pouco mais presente, sem corte seco */
+    function rate(r){ return reduced ? 1 : 1 - Math.exp(-dt * r); }
+    cur.x += (d.x - cur.x) * rate(2.9);
+    cur.y += (d.y - cur.y) * rate(3.6);
+    cur.opacity += (d.opacity - cur.opacity) * rate(4.2);
+    cur.scale += (d.scale - cur.scale) * rate(3.2);
+    flipCur += (flipTarget - flipCur) * rate(3.4);
+    mouseX += (mouseTX - mouseX) * rate(3);
+    mouseY += (mouseTY - mouseY) * rate(3);
 
     var sy = window.scrollY;
     scrollVel += ((sy - lastScroll) / Math.max(1, dt*60) - scrollVel) * 0.12;
@@ -1351,10 +1377,10 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
 
     /* arco + encolhimento leve ao atravessar de um lado para o outro */
     var travel = clamp(Math.abs(d.x - cur.x) / Math.max(1, vw), 0, 1);
-    var lift = reduced ? 0 : travel * 38;
-    var bob = reduced ? 0 : Math.sin(t * 1.6) * 5;
+    var lift = reduced ? 0 : travel * 48;
+    var bob = reduced ? 0 : Math.sin(t * 1.35) * 4.5;
     var pop = 1 - travel * 0.07;
-    var rotY = reduced ? 0 : clamp((d.x - cur.x) / 260, -1, 1) * -16 + mouseX * 7;
+    var rotY = reduced ? 0 : clamp((d.x - cur.x) / 260, -1, 1) * -13 + mouseX * 7;
     var tilt = reduced ? 0 : clamp(scrollVel * 0.05, -2.2, 2.2) + clamp((d.x - cur.x) / 600, -1, 1) * 2;
 
     guide.style.opacity = (cur.opacity * (1 - travel * 0.38)).toFixed(3);
@@ -1365,14 +1391,33 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
       "deg) scaleX(" + (flipCur * cur.scale * pop).toFixed(4) + ") scaleY(" +
       (cur.scale * pop).toFixed(4) + ")";
     if(shadow){
-      var shScale = cur.scale * (1 - travel*0.25) * (reduced ? 1 : 1 - Math.sin(t*1.6)*0.05);
+      var shScale = cur.scale * (1 - travel*0.25) * (reduced ? 1 : 1 - Math.sin(t*1.35)*0.05);
       shadow.style.transform = "scaleX(" + shScale.toFixed(3) + ")";
       shadow.style.opacity = (0.85 * cur.opacity).toFixed(3);
     }
-    /* a luz acende de verdade quando ela chega e aponta */
+    /* a luz viaja até a mão que aponta e acende de verdade ao chegar:
+       apaga macio na troca de pose/mão e reacende sem piscar */
+    if(lightCur && lightTarget){
+      var fl = rate(3.8);
+      lightCur.x += (lightTarget.x - lightCur.x) * fl;
+      lightCur.y += (lightTarget.y - lightCur.y) * fl;
+      lightCur.angle += (lightTarget.angle - lightCur.angle) * fl;
+      lightCur.beam += (lightTarget.beam - lightCur.beam) * fl;
+      light.style.left = lightCur.x.toFixed(2) + "%";
+      light.style.top = lightCur.y.toFixed(2) + "%";
+      light.style.setProperty("--beam-angle", lightCur.angle.toFixed(1) + "deg");
+      light.style.setProperty("--beam-scale", lightCur.beam.toFixed(3));
+    }
     var dist = Math.hypot(d.x - cur.x, d.y - cur.y);
     var settled = 1 - clamp(dist / 280, 0, 1);
-    guide.style.setProperty("--glow", (cur.opacity * (0.35 + 0.65*settled)).toFixed(3));
+    var poseFade = reduced ? 1
+      : 0.25 + 0.75 * smooth((performance.now() - poseChangedAt) / 750);
+    var glowTarget = cur.opacity * (0.3 + 0.7*settled) * poseFade;
+    glowCur += (glowTarget - glowCur) * rate(3.2);
+    guide.style.setProperty("--glow", glowCur.toFixed(3));
+    /* segunda mão (duas-mãos): acende/apaga no mesmo ritmo macio */
+    minorCur += ((curPose === "duas" ? 1 : 0) - minorCur) * rate(3.2);
+    if(light2) light2.style.opacity = (glowCur * minorCur).toFixed(3);
   }
   function start(){
     if(rafId === null && !document.hidden){
