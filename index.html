@@ -513,6 +513,206 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
 html.js .panel.reveal,html.js .parceria-head.reveal{transform:none;transition:opacity .45s var(--ease)}
 html.js .emerge{opacity:0}
 .emerge.emerging{transition:none!important;will-change:transform,opacity,filter}
+/* ============ botão de som das animações (desligado por padrão) ============ */
+.nav-pill{position:relative}
+.sound-toggle{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:rgba(255,255,255,.06);color:var(--gray-2);cursor:pointer;display:grid;place-items:center;
+  transition:all var(--dur)}
+.sound-toggle svg{width:21px;height:21px}
+.sound-toggle:hover{color:#fff;border-color:var(--orange-line)}
+.sound-toggle .waves{opacity:0;transition:opacity var(--dur)}
+.sound-toggle .slash{opacity:1;transition:opacity var(--dur)}
+.sound-toggle.on{color:#fff;background:var(--orange);border-color:var(--orange);
+  box-shadow:0 6px 22px rgba(249,115,22,.45)}
+.sound-toggle.on .waves{opacity:1}
+.sound-toggle.on .slash{opacity:0}
+@media(max-width:860px){
+  .sound-toggle{position:absolute;right:10px;top:50%;transform:translateY(-50%)}
+  /* pílula sempre dentro da tela, com espaço reservado para o botão */
+  header{padding:0 12px}
+  .nav-pill{max-width:100%;padding:10px 60px 10px 18px}
+  .brand{font-size:1.08rem;letter-spacing:.03em;min-width:0;
+    overflow:hidden;text-overflow:ellipsis}
+}
+
+/* ============ telas do app AME-SE em camadas (como a referência) ============
+   celular deitado em perspectiva isométrica e as 4 telas flutuando
+   empilhadas acima dele, desencontradas, com sombra e flutuação própria.
+   Toque numa tela: ela vem para a frente, de frente e legível. */
+.app-showcase{margin-top:40px;overflow:hidden}
+.app-stage{position:relative;height:624px;overflow:hidden;
+  perspective:1500px;perspective-origin:50% 42%}
+.app-glow{position:absolute;left:50%;top:52%;width:min(620px,92%);height:340px;
+  transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(249,115,22,.22),rgba(168,85,247,.12) 55%,transparent 72%);
+  filter:blur(18px)}
+.app-layer{position:absolute;left:50%;top:50%;cursor:pointer;outline-offset:6px;
+  --sw:302px;--sh:442px;--rx:48deg;--rz:-32deg;--ex:0px;--ey:0px;--erz:0deg;
+  transform:translate(calc(-50% + var(--tx) + var(--ex)),calc(-50% + var(--ty) + var(--ey)))
+    rotateX(var(--rx)) rotateZ(calc(var(--rz) + var(--erz))) translateZ(var(--tz));
+  transition:transform .65s var(--ease),opacity .5s var(--ease);
+  will-change:transform,opacity}
+.app-layer.l0{--tx:48px;--ty:54px;--tz:0px;--d:0s;z-index:2}
+.app-layer.l1{--tx:16px;--ty:18px;--tz:44px;--d:.09s;z-index:3}
+.app-layer.l2{--tx:-16px;--ty:-18px;--tz:88px;--d:.18s;z-index:4}
+.app-layer.l3{--tx:-48px;--ty:-54px;--tz:132px;--d:.27s;z-index:5}
+/* entrada em cascata, vindo da direção da mão dela (lado direito aqui) */
+.app-stage.armed .app-layer{--ex:150px;--ey:72px;--erz:7deg;opacity:0}
+.app-stage.armed .app-phone{--ex:64px;--ey:36px;--erz:3deg;opacity:0}
+.app-stage.in:not(.settled) .app-layer{transition-delay:var(--d,0s)}
+.app-stage.has-front .app-layer:not(.front){opacity:.5}
+.app-layer.front{z-index:30;cursor:zoom-out;
+  transform:translate(-50%,-50%) rotateX(0deg) rotateZ(0deg) translateZ(170px) scale(1.12)}
+.app-layer.front .app-float{animation:none}
+.app-float{animation:appBob 5.4s ease-in-out infinite alternate;animation-delay:var(--bd,0s)}
+.app-layer.l0 .app-float{--bd:0s}.app-layer.l1 .app-float{--bd:-1.4s}
+.app-layer.l2 .app-float{--bd:-2.7s}.app-layer.l3 .app-float{--bd:-3.9s}
+@keyframes appBob{from{transform:translateY(-6px)}to{transform:translateY(7px)}}
+/* o celular deitado, embaixo das telas */
+.app-phone{position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
+  --sw:302px;--sh:442px;--rx:48deg;--rz:-32deg;--ex:0px;--ey:0px;--erz:0deg;
+  width:calc(var(--sw) + 24px);height:calc(var(--sh) + 28px);border-radius:38px;
+  background:linear-gradient(155deg,#232a44,#11162a 60%,#0a0e1d);
+  border:1px solid rgba(255,255,255,.22);
+  box-shadow:inset 0 0 0 6px rgba(0,0,0,.55),inset 0 0 60px rgba(59,90,246,.18),
+    26px 44px 60px rgba(0,0,0,.6);
+  transform:translate(calc(-50% + 78px + var(--ex)),calc(-50% + 96px + var(--ey)))
+    rotateX(var(--rx)) rotateZ(calc(var(--rz) + var(--erz))) translateZ(-38px);
+  transition:transform .65s var(--ease),opacity .5s var(--ease)}
+.app-phone::before{content:"";position:absolute;top:12px;left:50%;transform:translateX(-50%);
+  width:74px;height:7px;border-radius:99px;background:rgba(255,255,255,.2)}
+.app-phone::after{content:"";position:absolute;left:50%;bottom:20px;transform:translateX(-50%);
+  width:9px;height:9px;border-radius:50%;background:var(--orange);
+  box-shadow:20px 0 0 rgba(251,146,60,.75),40px 0 0 rgba(251,191,36,.55),-20px 0 0 rgba(255,255,255,.35)}
+.app-caption{text-align:center;color:var(--gray-2);font-size:.94rem;margin-top:6px}
+.app-caption strong{color:#fff}
+
+/* ---- UI de cada tela (desenhada, azul-grafite + laranja + roxo/rosa) ---- */
+.app-screen{width:var(--sw);height:var(--sh);font-size:12.9px;border-radius:1.7em;overflow:hidden;
+  display:flex;flex-direction:column;padding:1em 1.05em .8em;color:#eef1ff;
+  background:linear-gradient(168deg,#1c2442 0%,#121830 52%,#0c1124 100%);
+  border:1px solid rgba(255,255,255,.18);
+  box-shadow:0 34px 54px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
+.as-status{display:flex;justify-content:space-between;align-items:center;
+  font-size:.72em;font-weight:600;color:rgba(238,241,255,.75);letter-spacing:.06em}
+.as-status .dots{display:flex;gap:.32em;align-items:center}
+.as-status .dots i{width:.42em;height:.42em;border-radius:50%;background:rgba(238,241,255,.8)}
+.as-status .dots i:last-child{width:1.5em;border-radius:.3em;background:rgba(238,241,255,.45)}
+.as-head{display:flex;align-items:center;gap:.7em;margin-top:.85em}
+.as-head svg{width:1.3em;height:1.3em;color:rgba(238,241,255,.85);flex:none}
+.as-head .as-logo{height:1.55em;width:auto;display:block}
+.as-head .sp{flex:1}
+.as-title{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;
+  text-transform:uppercase;letter-spacing:.04em;font-size:1.42em;line-height:1.05}
+.as-greet{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;
+  font-size:1.72em;line-height:1.05;margin-top:.55em}
+.as-greet em{font-style:normal;color:var(--orange-2)}
+.as-sub{color:#aab3d6;font-size:.88em;margin-top:.25em;line-height:1.45}
+.as-card{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);
+  border-radius:1.05em;padding:.85em 1em;margin-top:.8em}
+.as-card.hot{background:linear-gradient(130deg,rgba(249,115,22,.26),rgba(249,115,22,.07) 62%);
+  border-color:rgba(249,115,22,.5)}
+.as-card.violet{background:linear-gradient(130deg,rgba(168,85,247,.24),rgba(236,72,153,.08) 65%);
+  border-color:rgba(192,132,252,.45)}
+.as-row{display:flex;align-items:center;gap:.75em}
+.as-ico{width:2.5em;height:2.5em;border-radius:.85em;flex:none;display:grid;place-items:center;
+  background:rgba(249,115,22,.18);border:1px solid rgba(249,115,22,.45);color:var(--orange-2)}
+.as-ico.violet{background:rgba(168,85,247,.18);border-color:rgba(192,132,252,.5);color:#d8b4fe}
+.as-ico svg{width:1.3em;height:1.3em}
+.as-card h4{font-size:1em;font-weight:700;line-height:1.25}
+.as-card p{color:#aab3d6;font-size:.84em;line-height:1.4;margin-top:.15em}
+.as-chip{display:inline-block;background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.55);
+  color:#ffedd5;font-weight:700;font-size:.74em;border-radius:99px;padding:.32em .8em;margin-top:.6em}
+.as-label{font-weight:700;font-size:.8em;letter-spacing:.14em;text-transform:uppercase;
+  color:#8f99c4;margin-top:1.05em}
+.as-days{display:grid;grid-template-columns:repeat(6,1fr);gap:.45em;margin-top:.55em}
+.as-day{text-align:center;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);
+  border-radius:.8em;padding:.5em 0 .45em;font-size:.8em;color:#c6cdea;line-height:1.3}
+.as-day b{display:block;font-size:1.12em;color:#fff}
+.as-day.on{background:linear-gradient(140deg,var(--orange),var(--orange-deep));
+  border-color:transparent;color:#ffe9d6;box-shadow:0 8px 20px rgba(249,115,22,.45)}
+.as-times{display:grid;grid-template-columns:repeat(4,1fr);gap:.45em;margin-top:.55em}
+.as-time{text-align:center;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.05);
+  border-radius:99px;padding:.48em 0;font-size:.86em;font-weight:600;color:#e6eaff}
+.as-time.on{background:linear-gradient(140deg,var(--orange),var(--orange-deep));
+  border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(249,115,22,.45)}
+.as-time.off{opacity:.32;text-decoration:line-through}
+.as-btn{margin-top:.95em;text-align:center;font-weight:700;font-size:.98em;color:#fff;
+  background:linear-gradient(135deg,var(--orange),var(--orange-deep));border-radius:99px;
+  padding:.85em 1em;box-shadow:0 12px 26px rgba(249,115,22,.4)}
+.as-btn.violet{background:linear-gradient(135deg,#a855f7,#ec4899);
+  box-shadow:0 12px 26px rgba(168,85,247,.38)}
+.as-progress{height:.55em;border-radius:99px;background:rgba(255,255,255,.12);margin-top:.7em;overflow:hidden}
+.as-progress i{display:block;height:100%;width:75%;border-radius:99px;
+  background:linear-gradient(90deg,var(--orange),#fbbf24)}
+.as-short{display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin-top:.8em}
+.as-short div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);
+  border-radius:1em;padding:.68em .85em;font-weight:600;font-size:.9em;
+  display:flex;align-items:center;gap:.6em}
+.as-short svg{width:1.25em;height:1.25em;color:var(--orange-2);flex:none}
+.as-short div:nth-child(2) svg{color:#f9a8d4}
+.as-short div:nth-child(3) svg{color:#d8b4fe}
+.as-short div:nth-child(4) svg{color:#fbbf24}
+.as-write{flex:1;margin-top:.95em;border-radius:1.05em;padding:1em;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.045) 0 1.72em,rgba(192,132,252,.22) 1.72em calc(1.72em + 1px));
+  border:1px solid rgba(192,132,252,.35);color:#dbe1ff;font-style:italic;font-size:.95em;line-height:1.72em}
+.as-write .caret{display:inline-block;width:2px;height:1em;background:#f9a8d4;
+  vertical-align:-.15em;margin-left:.15em;animation:asCaret 1.1s steps(1) infinite}
+@keyframes asCaret{50%{opacity:0}}
+.as-moods{display:flex;flex-wrap:wrap;gap:.45em;margin-top:.8em}
+.as-moods span{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
+  border-radius:99px;padding:.38em .85em;font-size:.82em;font-weight:600;color:#c6cdea}
+.as-moods span.on{background:rgba(236,72,153,.24);border-color:rgba(249,168,212,.65);color:#ffe4f1}
+.as-list{margin-top:.95em;display:grid;gap:.55em}
+.as-item{display:flex;align-items:center;gap:.75em;background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.11);border-radius:1em;padding:.72em .9em}
+.as-item .ck{width:1.7em;height:1.7em;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:rgba(52,211,153,.18);border:1px solid rgba(52,211,153,.55);color:#6ee7b7}
+.as-item .ck svg{width:.95em;height:.95em}
+.as-item.next .ck{background:rgba(249,115,22,.18);border-color:rgba(249,115,22,.6);color:var(--orange-2)}
+.as-item h4{font-size:.94em;font-weight:700;line-height:1.25}
+.as-item p{color:#aab3d6;font-size:.8em;line-height:1.35}
+.as-item .when{margin-left:auto;text-align:right;font-size:.78em;font-weight:700;color:#c6cdea;flex:none}
+.as-item.next .when{color:var(--orange-2)}
+.as-big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;
+  font-size:2.5em;line-height:1;color:#fff;white-space:nowrap;flex:none}
+.as-big small{font-size:.42em;color:#aab3d6;font-weight:600}
+.as-nav{margin-top:auto;padding-top:.7em;display:grid;grid-template-columns:repeat(4,1fr);
+  border-top:1px solid rgba(255,255,255,.1)}
+.as-nav span{display:flex;flex-direction:column;align-items:center;gap:.22em;
+  font-size:.68em;font-weight:600;color:#8f99c4}
+.as-nav svg{width:1.55em;height:1.55em}
+.as-nav span.on{color:var(--orange-2)}
+
+@media(max-width:768px){
+  /* o palco usa a largura toda (a faixa dela fica à direita, apontando);
+     telas um pouco mais em pé: legíveis e sem vazar da tela */
+  .app-showcase{margin-right:calc(-1 * (var(--guide-reserve) + 18px))}
+  .app-stage{height:492px}
+  .app-layer,.app-phone{--sw:200px;--sh:304px;--rx:38deg;--rz:-21deg}
+  .app-layer{left:41%}
+  .app-phone{left:41%;transform:translate(calc(-50% + 52px + var(--ex)),calc(-50% + 64px + var(--ey)))
+    rotateX(var(--rx)) rotateZ(calc(var(--rz) + var(--erz))) translateZ(-30px)}
+  .app-layer.l0{--tx:32px;--ty:42px;--tz:0px}
+  .app-layer.l1{--tx:11px;--ty:14px;--tz:34px}
+  .app-layer.l2{--tx:-11px;--ty:-14px;--tz:68px}
+  .app-layer.l3{--tx:-32px;--ty:-42px;--tz:102px}
+  .app-screen{font-size:8.8px}
+  .app-layer.front{transform:translate(calc(-50% - 16px),-50%) rotateX(0deg) rotateZ(0deg)
+    translateZ(120px) scale(1.16)}
+  .app-caption{max-width:calc(100% - var(--guide-reserve));text-align:left}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-stage.armed .app-layer,.app-stage.armed .app-phone{--ex:0px;--ey:0px;--erz:0deg;opacity:1}
+  .app-float{animation:none}
+  .as-write .caret{animation:none}
+}
+@media print{
+  .app-stage{height:auto}
+  .app-layer,.app-phone{position:static;transform:none;opacity:1;margin:0 auto 16px}
+  .app-phone{display:none}
+  .sound-toggle{display:none!important}
+}
 @media print{
   .emerge{opacity:1!important;transform:none!important;filter:none!important}
   .guide{display:none!important}
@@ -567,6 +767,14 @@ html.js .emerge{opacity:0}
       <a href="#valores">Valores</a>
       <a href="#passos">Próximos passos</a>
     </nav>
+    <button type="button" class="sound-toggle" id="soundToggle" aria-pressed="false"
+      aria-label="Ativar som das animações" title="Som das animações">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/>
+        <g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.4 5.6a9 9 0 0 1 0 12.8"/></g>
+        <path class="slash" d="m16 9.5 5 5m0-5-5 5"/>
+      </svg>
+    </button>
   </div>
 </header>
 
@@ -758,6 +966,170 @@ html.js .emerge{opacity:0}
           <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
           <h3>Agendamentos</h3><p>Marcação de sessões de terapia e palestras diretamente pelo aplicativo.</p>
         </article>
+      </div>
+
+      <!-- telas do aplicativo em camadas sobre o celular, como a referência -->
+      <div class="app-showcase" id="appShowcase">
+        <div class="app-stage" id="appStage">
+          <div class="app-glow" aria-hidden="true"></div>
+          <div class="app-phone" aria-hidden="true"></div>
+
+          <!-- tela 4 · minhas sessões (camada de baixo) -->
+          <div class="app-layer l0" role="button" tabindex="0" aria-pressed="false"
+               aria-label="Tela ilustrativa Minhas sessões do aplicativo AME-SE — toque para ver de frente">
+            <div class="app-float"><div class="app-screen" aria-hidden="true">
+              <div class="as-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="as-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                <span class="as-title">Minhas sessões</span><span class="sp"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+              </div>
+              <div class="as-card hot">
+                <div class="as-row" style="justify-content:space-between">
+                  <div><h4>Encontros do mês</h4><p>Escuta ativa + terapia individual</p></div>
+                  <div class="as-big">3<small> / 4</small></div>
+                </div>
+                <div class="as-progress"><i></i></div>
+              </div>
+              <div class="as-list">
+                <div class="as-item">
+                  <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                  <div><h4>Escuta ativa</h4><p>1 sessão por mês</p></div><span class="when">Realizada</span>
+                </div>
+                <div class="as-item">
+                  <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                  <div><h4>Terapia individual</h4><p>Sessão 1 de 3</p></div><span class="when">Realizada</span>
+                </div>
+                <div class="as-item">
+                  <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                  <div><h4>Terapia individual</h4><p>Sessão 2 de 3</p></div><span class="when">Realizada</span>
+                </div>
+                <div class="as-item next">
+                  <span class="ck"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                  <div><h4>Terapia individual</h4><p>Sessão 3 de 3</p></div><span class="when">Quinta · 15h</span>
+                </div>
+              </div>
+              <p class="as-sub" style="margin-top:.9em">Benefício gratuito para funcionários da academia.</p>
+              <div class="as-nav">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Início</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Escrita</span>
+                <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Sessões</span>
+              </div>
+            </div></div>
+          </div>
+
+          <!-- tela 3 · escrita terapêutica -->
+          <div class="app-layer l1" role="button" tabindex="0" aria-pressed="false"
+               aria-label="Tela ilustrativa Escrita terapêutica do aplicativo AME-SE — toque para ver de frente">
+            <div class="app-float"><div class="app-screen" aria-hidden="true">
+              <div class="as-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="as-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                <span class="as-title">Escrita terapêutica</span><span class="sp"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+              </div>
+              <div class="as-card violet">
+                <div class="as-row">
+                  <span class="as-ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/></svg></span>
+                  <div><h4>Como você está se sentindo hoje?</h4><p>Escreva sem pressa, só para você.</p></div>
+                </div>
+              </div>
+              <div class="as-write">Hoje eu percebi que consigo respirar fundo e recomeçar…<span class="caret"></span></div>
+              <div class="as-moods"><span class="on">Calma</span><span>Ansiosa</span><span>Grata</span><span>Cansada</span></div>
+              <div class="as-btn violet">Salvar registro</div>
+              <div class="as-nav">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Início</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</span>
+                <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Escrita</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Sessões</span>
+              </div>
+            </div></div>
+          </div>
+
+          <!-- tela 2 · agendamento -->
+          <div class="app-layer l2" role="button" tabindex="0" aria-pressed="false"
+               aria-label="Tela ilustrativa Agendamento do aplicativo AME-SE — toque para ver de frente">
+            <div class="app-float"><div class="app-screen" aria-hidden="true">
+              <div class="as-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="as-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5m0 0 6-6m-6 6 6 6"/></svg>
+                <span class="as-title">Agendar sessão</span><span class="sp"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              </div>
+              <p class="as-sub">Terapia individual na sala de atendimentos, das 12h às 20h.</p>
+              <div class="as-label">Escolha o dia</div>
+              <div class="as-days">
+                <div class="as-day">Seg<b>12</b></div><div class="as-day">Ter<b>13</b></div>
+                <div class="as-day">Qua<b>14</b></div><div class="as-day on">Qui<b>15</b></div>
+                <div class="as-day">Sex<b>16</b></div><div class="as-day">Sáb<b>17</b></div>
+              </div>
+              <div class="as-label">Horários disponíveis</div>
+              <div class="as-times">
+                <div class="as-time">12h</div><div class="as-time">13h</div>
+                <div class="as-time">14h</div><div class="as-time on">15h</div>
+                <div class="as-time">16h</div><div class="as-time off">17h</div>
+                <div class="as-time">18h</div><div class="as-time">19h</div>
+              </div>
+              <div class="as-card hot">
+                <div class="as-row">
+                  <span class="as-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                  <div><h4>Quinta, às 15h</h4><p>Terapia individual · sala da academia</p></div>
+                </div>
+              </div>
+              <div class="as-btn">Confirmar agendamento</div>
+              <div class="as-nav">
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Início</span>
+                <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Escrita</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Sessões</span>
+              </div>
+            </div></div>
+          </div>
+
+          <!-- tela 1 · início / acompanhamento (camada de cima) -->
+          <div class="app-layer l3" role="button" tabindex="0" aria-pressed="false"
+               aria-label="Tela ilustrativa Início e acompanhamento do aplicativo AME-SE — toque para ver de frente">
+            <div class="app-float"><div class="app-screen" aria-hidden="true">
+              <div class="as-status"><span>9:41</span><span class="dots"><i></i><i></i><i></i></span></div>
+              <div class="as-head">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h10"/></svg>
+                <img class="as-logo" src="logo-ame-se.png" alt="" loading="lazy">
+                <span class="sp"></span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8M10.3 21a2 2 0 0 0 3.4 0"/></svg>
+              </div>
+              <p class="as-greet">Olá, seja<br><em>bem-vinda</em></p>
+              <p class="as-sub">Seu cuidado, um dia de cada vez — corpo e mente no mesmo lugar.</p>
+              <div class="as-card hot">
+                <div class="as-row">
+                  <span class="as-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                  <div><h4>Próximo encontro</h4><p>Terapia individual · quinta, às 15h</p></div>
+                </div>
+                <span class="as-chip">Na sala da academia</span>
+              </div>
+              <div class="as-card">
+                <div class="as-row" style="justify-content:space-between">
+                  <div><h4>Sua jornada no mês</h4><p>1 escuta ativa + 3 sessões individuais</p></div>
+                  <div class="as-big">3<small> / 4</small></div>
+                </div>
+                <div class="as-progress"><i></i></div>
+              </div>
+              <div class="as-short">
+                <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agendar</div>
+                <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Escrever</div>
+                <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Sessões</div>
+                <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3z"/><path d="M19 10v1a7 7 0 0 1-14 0v-1M12 18v4"/></svg>Palestras</div>
+              </div>
+              <div class="as-nav">
+                <span class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Início</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Escrita</span>
+                <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21.2l7.8-7.8 1-1a5.5 5.5 0 0 0 0-7.8z"/></svg>Sessões</span>
+              </div>
+            </div></div>
+          </div>
+        </div>
+        <p class="app-caption reveal"><strong>Telas ilustrativas do aplicativo AME-SE</strong> — início e acompanhamento, agendamento, escrita terapêutica e minhas sessões. Toque numa tela para vê-la de frente.</p>
       </div>
 
       <div class="destaque reveal" style="margin-top:28px">
@@ -1404,13 +1776,15 @@ html.js .emerge{opacity:0}
     {id:"parceria",   side:"right", pose:"esquerda",  flip:1,  target:"#parceria .logos-parceria"},
     {id:"neila",      side:"left",  pose:"duas",      flip:1,  target:"#neila h2"},
     {id:"servicos",   side:"right", pose:"esquerda",  flip:1,  target:"#servicos .beneficio"},
+    {id:"servicos",   elSel:"#appShowcase", side:"right", pose:"esquerda", flip:1, target:"#appShowcase .app-stage"},
     {id:"valores",    side:"left",  pose:"direita",   flip:1,  target:"#valores .preco.featured"},
     {id:"resultados", side:"right", pose:"apresenta", flip:-1, target:"#resultados .resultados"},
     {id:"passos",     side:"left",  pose:"direita",   flip:1,  target:"#passos .step"},
     {id:"fecho",      side:"left",  pose:"apresenta", flip:1,  target:"#fecho .ctas"}
   ];
   STATES.forEach(function(st){
-    st.el = document.getElementById(st.id);
+    st.el = st.elSel ? document.querySelector(st.elSel)
+                     : document.getElementById(st.id);
     st.targetEl = document.querySelector(st.target);
   });
   STATES = STATES.filter(function(st){ return st.el && st.targetEl; });
@@ -1462,6 +1836,7 @@ html.js .emerge{opacity:0}
     if(name === curPose) return;
     var first = curPose === null;
     curPose = name;
+    if(!first && window.__animSound) window.__animSound.pose();
     guide.setAttribute("data-pose", name);
     Object.keys(imgs).forEach(function(k){
       imgs[k].classList.toggle("on", k === name);
@@ -1545,7 +1920,10 @@ html.js .emerge{opacity:0}
   /* pulso de energia: quando um bloco sai da mão, a luz expande e o feixe
      intensifica por um instante, como se a energia saísse dela p/ os cards */
   var burstAt = -1e9;
-  window.__guideBurst = function(){ burstAt = performance.now(); };
+  window.__guideBurst = function(){
+    burstAt = performance.now();
+    if(window.__animSound) window.__animSound.chime();
+  };
 
   function frame(ts){
     rafId = requestAnimationFrame(frame);
@@ -1675,7 +2053,7 @@ html.js .emerge{opacity:0}
                      "valores","resultados","passos","fecho"];
   var SEL = ".kicker, h2, .lead, .logos-parceria, .card, .preco, .cred," +
             " .resultado, .step, .beneficio, .stat, .destaque, .missao," +
-            " .temas, .subhead, p.body, .eyebrow, .assinatura," +
+            " .temas, .subhead, p.body, .eyebrow, .assinatura, .app-caption," +
             " #fecho p, #fecho .ctas";
 
   function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
@@ -1803,6 +2181,7 @@ html.js .emerge{opacity:0}
     var sectionId = batch[0].section;
     whenGuideReady(sectionId, function(){
       bySection[sectionId].played = true;
+      if(window.__animSound) window.__animSound.whoosh();
       batch.sort(function(a,b){
         var ra = a.el.getBoundingClientRect(),
             rb = b.el.getBoundingClientRect();
@@ -1873,6 +2252,219 @@ html.js .emerge{opacity:0}
     });
     stuck.forEach(function(it, i){ play(it, i); });
   }, 1300);
+})();
+</script>
+<script>
+/* Som das animações, gerado no navegador (WebAudio, sem arquivo externo):
+   whoosh suave quando os blocos surgem das mãos dela, brilho curto no pulso
+   da luz, som macio na troca de pose e clique suave nos botões.
+   DESLIGADO por padrão: nada toca e nenhum AudioContext nasce antes de a
+   pessoa ligar no botão da navegação. A preferência fica salva; se ela já
+   tinha ligado, o contexto só retoma no primeiro toque/clique (regra do
+   navegador). Volume baixo, timbre de senoides com filtro, e cada som tem
+   intervalo mínimo para nunca virar repetição irritante. */
+(function(){
+  "use strict";
+  var btn = document.getElementById("soundToggle");
+  var KEY = "panobianco-ame-se-som";
+  var enabled = false;
+  try{ enabled = window.localStorage.getItem(KEY) === "on"; }catch(e){}
+  var ctx = null, master = null, noiseBuf = null;
+  var last = {};
+
+  function ensure(){
+    if(!enabled) return false;
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return false;
+    if(!ctx){
+      try{ ctx = new AC(); }catch(e){ return false; }
+      master = ctx.createGain();
+      master.gain.value = 0.9;
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -24; comp.ratio.value = 8;
+      master.connect(comp); comp.connect(ctx.destination);
+      noiseBuf = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate);
+      var d = noiseBuf.getChannelData(0), v = 0;
+      for(var i = 0; i < d.length; i++){ /* ruído rosado aproximado: macio */
+        var w = Math.random() * 2 - 1;
+        v = v * 0.82 + w * 0.18;
+        d[i] = v * 2.4;
+      }
+    }
+    if(ctx.state === "suspended") ctx.resume();
+    return ctx.state !== "closed";
+  }
+  function gate(name, minMs){
+    if(!enabled) return false;
+    var now = performance.now();
+    if(last[name] && now - last[name] < minMs) return false;
+    last[name] = now;
+    return ensure();
+  }
+  /* nota senoidal com envelope suave (ataque curto, cauda longa e baixa) */
+  function tone(freq, at, dur, peak, glideTo){
+    var t = ctx.currentTime + at;
+    var osc = ctx.createOscillator(), g = ctx.createGain();
+    osc.type = "sine"; osc.frequency.setValueAtTime(freq, t);
+    if(glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, t + dur);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(peak, t + 0.018);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    osc.connect(g); g.connect(master);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  }
+  /* sopro filtrado que sobe e some — o ar dos blocos nascendo da mão */
+  function whoosh(){
+    if(!gate("whoosh", 850)) return;
+    var t = ctx.currentTime, dur = 0.55;
+    var src = ctx.createBufferSource(); src.buffer = noiseBuf;
+    src.loop = true;
+    var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
+    bp.frequency.setValueAtTime(420, t);
+    bp.frequency.exponentialRampToValueAtTime(1750, t + dur * 0.55);
+    bp.frequency.exponentialRampToValueAtTime(640, t + dur);
+    var g = ctx.createGain();
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.11, t + dur * 0.4);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + dur + 0.05);
+  }
+  /* brilho do pulso de luz: duas notas altas, bem baixinhas */
+  function chime(){
+    if(!gate("chime", 1500)) return;
+    tone(1318.5, 0, 0.55, 0.038);
+    tone(1975.5, 0.07, 0.5, 0.026);
+    tone(2637, 0.07, 0.34, 0.01);
+  }
+  /* troca de pose/lado dela: deslize macio e curto */
+  function pose(){
+    if(!gate("pose", 700)) return;
+    tone(523.25, 0, 0.3, 0.028, 783.99);
+    tone(1046.5, 0.02, 0.24, 0.012, 1568);
+  }
+  function click(){
+    if(!gate("click", 140)) return;
+    tone(880, 0, 0.12, 0.04, 660);
+    tone(1760, 0, 0.07, 0.012);
+  }
+  function confirmSound(){
+    if(!ensure()) return;
+    tone(659.25, 0, 0.4, 0.045);
+    tone(987.77, 0.09, 0.45, 0.04);
+    tone(1318.5, 0.18, 0.6, 0.035);
+  }
+  window.__animSound = {whoosh:whoosh, chime:chime, pose:pose, click:click};
+
+  function paint(){
+    if(!btn) return;
+    btn.classList.toggle("on", enabled);
+    btn.setAttribute("aria-pressed", enabled ? "true" : "false");
+    btn.setAttribute("aria-label", enabled
+      ? "Desativar som das animações" : "Ativar som das animações");
+  }
+  paint();
+  if(btn){
+    btn.addEventListener("click", function(){
+      enabled = !enabled;
+      try{ window.localStorage.setItem(KEY, enabled ? "on" : "off"); }catch(e){}
+      paint();
+      if(enabled) confirmSound(); /* confirmação curta ao ligar */
+    });
+  }
+  /* preferência já ligada de outra visita: retoma no primeiro gesto */
+  if(enabled){
+    var resume = function(){ ensure(); };
+    window.addEventListener("pointerdown", resume, {once:true, passive:true});
+    window.addEventListener("keydown", resume, {once:true});
+  }
+  /* clique suave nos CTAs, navegação e nas telas do app */
+  document.addEventListener("click", function(e){
+    if(!enabled || !e.target.closest) return;
+    if(e.target.closest("#soundToggle")) return;
+    if(e.target.closest(".btn, nav a, .mobile-nav a, .angles button," +
+                         " .app-layer, .credito, .qr-cartao, .brand")) click();
+  });
+})();
+</script>
+<script>
+/* Telas do app em camadas: ao entrar, sobem e se espalham em cascata
+   vindo da direção da mão dela; toque numa tela e ela vem para a frente,
+   de frente e legível (toque de novo, noutra tela ou fora para voltar).
+   Sem JS, as telas já nascem empilhadas no lugar. */
+(function(){
+  "use strict";
+  var stage = document.getElementById("appStage");
+  if(!stage) return;
+  var layers = Array.prototype.slice.call(stage.querySelectorAll(".app-layer"));
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function setFront(layer){
+    layers.forEach(function(l){
+      var on = l === layer;
+      l.classList.toggle("front", on);
+      l.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    stage.classList.toggle("has-front", !!layer);
+  }
+  layers.forEach(function(layer){
+    layer.addEventListener("click", function(e){
+      e.stopPropagation();
+      setFront(layer.classList.contains("front") ? null : layer);
+    });
+    layer.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){
+        e.preventDefault();
+        setFront(layer.classList.contains("front") ? null : layer);
+      }
+    });
+  });
+  stage.addEventListener("click", function(){ setFront(null); });
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape") setFront(null);
+  });
+
+  if(reduced || !("IntersectionObserver" in window)){
+    stage.classList.add("in", "settled");
+    return;
+  }
+  stage.classList.add("armed");
+  var settleTimer = null;
+  function enter(){
+    if(stage.classList.contains("in")) return;
+    stage.classList.remove("armed");
+    stage.classList.add("in");
+    if(window.__animSound) window.__animSound.whoosh();
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(function(){
+      stage.classList.add("settled"); /* cascata feita: toque sem atraso */
+    }, 1400);
+  }
+  function rearm(){
+    if(stage.classList.contains("has-front")) return;
+    stage.classList.remove("in", "settled");
+    stage.classList.add("armed");
+  }
+  var io = new IntersectionObserver(function(entries){
+    if(entries[0].isIntersecting) enter();
+  }, {threshold:0.22});
+  io.observe(stage);
+  /* saiu de vez da tela: rearma e a cascata se repete na volta */
+  var ticking = false;
+  window.addEventListener("scroll", function(){
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){
+      ticking = false;
+      var r = stage.getBoundingClientRect();
+      if(r.bottom < -110 || r.top > window.innerHeight + 110) rearm();
+    });
+  }, {passive:true});
+  /* rede de segurança: palco visível nunca fica escondido */
+  window.setTimeout(function(){
+    var r = stage.getBoundingClientRect();
+    if(r.bottom > 0 && r.top < window.innerHeight) enter();
+  }, 3500);
 })();
 </script>
 </body>
