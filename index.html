@@ -369,9 +369,9 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
 @media(max-width:768px){
   .grid2,.grid3,.preco-grid,.fluxo,.resultados,.neila,.stats{grid-template-columns:1fr}
   .preco.featured{grid-column:auto;order:0}
-  /* retrato: o vídeo vira a faixa superior do hero (a janela fica larga o
-     bastante para ela e o letreiro inteiros, do plano aberto ao close) e
-     o texto entra à esquerda, embaixo dela, sem cobrir o rosto */
+  /* retrato: o vídeo vira a faixa superior do hero, recortado no centro
+     dela (rosto e letreiro no meio do quadro, do plano aberto ao close),
+     e o texto entra à esquerda, embaixo dela, sem cobrir o rosto */
   .hero{padding:calc(50svh + 16px) 0 calc(118px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
   .hero::after{background:
     linear-gradient(180deg,rgba(0,0,0,.38) 0%,transparent 18%,transparent 38%,rgba(0,0,0,.55) 52%,rgba(0,0,0,.92) 100%)}
@@ -379,7 +379,7 @@ html.js .reveal[data-d="4"]{transition-delay:.28s}
   .hero-copy h1{margin-left:0;font-size:clamp(2.35rem,11vw,2.7rem)}
   .hero-copy .ctas{justify-content:flex-start}
   .hero-copy .ctas .btn{flex:0 1 auto}
-  .hero-img{top:0;width:100%;height:50svh;bottom:auto;object-fit:cover;object-position:88% 38%;
+  .hero-img{top:0;width:100%;height:50svh;bottom:auto;object-fit:cover;object-position:54% 38%;
     transform:scale(1.005);transform-origin:50% 40%;
     -webkit-mask-image:linear-gradient(180deg,#000 76%,transparent 99%);
     mask-image:linear-gradient(180deg,#000 76%,transparent 99%)}
@@ -823,8 +823,8 @@ html.js .emerge{opacity:0}
        botão de som da navegação. Pôster enquanto carrega; se o vídeo
        falhar, o JS cai para a foto (assets/hero.jpg). -->
   <section class="hero" id="inicio">
-    <video class="hero-img" id="heroVideo" src="hero.mp4"
-      poster="hero-poster.jpg" autoplay muted loop playsinline
+    <video class="hero-img" id="heroVideo" src="hero.mp4?v=2"
+      poster="hero-poster.jpg?v=2" autoplay muted loop playsinline
       preload="auto" disablepictureinpicture
       aria-label="Vídeo da sala de atendimentos da parceria: a terapeuta sentada à mesa falando, com o letreiro luminoso “Corpo Forte, mente livre” no painel de madeira ao fundo"></video>
     <button type="button" class="hero-play" id="heroPlay" hidden
