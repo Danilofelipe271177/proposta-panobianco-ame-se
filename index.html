@@ -305,19 +305,21 @@ footer .rodape-marca{font-family:"Barlow Condensed","Arial Narrow",sans-serif;fo
   font-size:1.18rem;letter-spacing:.06em;text-transform:uppercase;color:#fff}
 footer .rodape-marca .x{color:var(--orange)}
 footer .assinatura-rodape{font-family:"Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.08em;text-transform:uppercase;font-size:1.05rem;color:#fff}
-.qr-bloco{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-bottom:30px}
-.qr-bloco .qr-rotulo{color:var(--gray-2);font-size:.95rem;margin-bottom:14px}
-.qr-cartao{display:inline-block;background:#fff;border-radius:18px;padding:10px;line-height:0;
-  box-shadow:0 18px 44px rgba(0,0,0,.55),0 0 0 1px rgba(249,115,22,.35),0 0 34px rgba(249,115,22,.22);
+/* bloco do QR reduzido em 40% (~60% do tamanho anterior), centralizado;
+   fonte 900×900 mantém os módulos nítidos e escaneáveis no tamanho menor */
+.qr-bloco{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;margin-bottom:18px}
+.qr-bloco .qr-rotulo{color:var(--gray-2);font-size:.8rem;margin-bottom:8px}
+.qr-cartao{display:inline-block;background:#fff;border-radius:11px;padding:6px;line-height:0;
+  box-shadow:0 11px 27px rgba(0,0,0,.55),0 0 0 1px rgba(249,115,22,.35),0 0 21px rgba(249,115,22,.22);
   transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
-.qr-cartao:hover{transform:translateY(-3px);box-shadow:0 24px 52px rgba(0,0,0,.6),0 0 0 1px rgba(249,115,22,.55),0 0 44px rgba(249,115,22,.32)}
-.qr-cartao img{width:168px;height:168px;display:block}
-.credito{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:12px 18px;min-height:48px;
-  color:#fff;text-decoration:none;font-weight:600;font-size:1rem;border-radius:999px;
+.qr-cartao:hover{transform:translateY(-2px);box-shadow:0 15px 32px rgba(0,0,0,.6),0 0 0 1px rgba(249,115,22,.55),0 0 27px rgba(249,115,22,.32)}
+.qr-cartao img{width:101px;height:101px;display:block}
+.credito{display:inline-flex;align-items:center;gap:7px;margin-top:10px;padding:8px 14px;min-height:44px;
+  color:#fff;text-decoration:none;font-weight:600;font-size:.88rem;border-radius:999px;
   border:1px solid var(--line);background:rgba(255,255,255,.04);transition:all .3s var(--ease)}
-.credito svg{width:20px;height:20px;flex:none;fill:#25d366}
+.credito svg{width:16px;height:16px;flex:none;fill:#25d366}
 .credito:hover{color:var(--orange-2);border-color:rgba(249,115,22,.55);background:rgba(249,115,22,.1)}
-@media(max-width:768px){.qr-cartao img{width:140px;height:140px}}
+@media(max-width:768px){.qr-cartao img{width:84px;height:84px}}
 
 /* reveal: visível por padrão; só esconde com JS ativo (fallback garantido) */
 html.js .reveal{opacity:0;transform:translateY(18px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
@@ -472,16 +474,24 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
 }
 @media(max-width:900px){html.guide-ready .neila{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:768px){
-  :root{--guide-reserve:clamp(92px,25vw,118px)}
-  .guide-light .beam{width:74px;height:28px}
-  .guide-light.minor .beam{width:44px}
+  /* faixa um pouco maior e personagem menor (JS): ela cabe inteira na
+     faixa, apontando para a borda do painel sem cobrir texto/preços */
+  :root{--guide-reserve:clamp(100px,27vw,124px)}
+  .guide-light .beam{width:60px;height:24px}
+  .guide-light.minor .beam{width:38px}
+  .fecho .eyebrow{font-size:.68rem;letter-spacing:.2em;text-align:center}
+  .fecho .eyebrow::before{width:24px}
   /* fonte fluida menor: DIFERENCIADO/TRANSPARENTE cabem inteiros
      no painel estreitado pela faixa, mesmo com a fallback larga */
   html.guide-ready h2{font-size:clamp(1.35rem,6.2vw,1.75rem)}
-  html.guide-ready .kicker{font-size:.68rem;letter-spacing:.18em}
+  html.guide-ready .kicker{font-size:.66rem;letter-spacing:.14em;gap:10px}
   html.guide-ready .lead{font-size:1.02rem}
   html.guide-ready .card,html.guide-ready .preco{padding:20px}
   html.guide-ready .panel{padding:24px 18px}
+  /* blocos internos ganham largura útil no painel estreitado */
+  html.guide-ready .beneficio,html.guide-ready .destaque{padding:22px 18px}
+  html.guide-ready .stat{padding:18px 16px}
+  html.guide-ready .missao span,html.guide-ready .temas span{padding:8px 14px;font-size:.9rem}
   html.guide-ready .timeline{padding-left:50px}
   html.guide-ready .step .dot{left:-50px;width:42px;height:42px}
   html.guide-ready .step h3{font-size:1.35rem}
@@ -876,7 +886,7 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
     <div>
       <p class="qr-rotulo">Aponte a câmera e compartilhe a proposta</p>
       <a class="qr-cartao" href="https://danilofelipe271177.github.io/proposta-panobianco-ame-se/" target="_blank" rel="noopener" aria-label="Abrir a proposta Panobianco × AME-SE">
-        <img src="qr-proposta.png" alt="QR Code para abrir a proposta Panobianco × AME-SE" width="168" height="168">
+        <img src="qr-proposta.png" alt="QR Code para abrir a proposta Panobianco × AME-SE" width="101" height="101">
       </a>
       <br>
       <a class="credito" href="https://wa.me/5584999780963" target="_blank" rel="noopener" aria-label="Produzido por Danilo Arruda — falar no WhatsApp">
@@ -1407,7 +1417,9 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   function measure(){
     vw = window.innerWidth; vh = window.innerHeight;
     mobile = vw <= 768;
-    if(mobile)      gh = Math.min(vh*0.38, vw*0.88, 350);
+    /* mobile: largura dela (gh*0.43) cabe na faixa reservada (27vw) —
+       aponta da lateral sem cobrir texto, cards, preços nem as logos */
+    if(mobile)      gh = Math.min(vh*0.34, vw*0.62, 280);
     else if(vw<=1024) gh = Math.min(vh*0.54, 470);
     else            gh = Math.min(vh*0.64, 660);
     gh = Math.max(200, Math.min(gh, vh*0.74));
@@ -1421,12 +1433,15 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   function sideX(side){
     var wrapW = Math.min(1180, vw - (mobile ? 28 : 40));
     var wrapLeft = (vw - wrapW) / 2;
-    var reserve = mobile ? clamp(vw*0.25, 92, 118)
+    var reserve = mobile ? clamp(vw*0.27, 100, 124)
                 : vw <= 1024 ? 205
                 : clamp(vw*0.24, 250, 340);
     var x = side === "left"
       ? wrapLeft + (reserve - gw) / 2
       : vw - wrapLeft - reserve + (reserve - gw) / 2;
+    /* mobile: 6px para fora — a ponta do dedo encosta na borda do painel,
+       sem entrar sobre a primeira letra do texto */
+    if(mobile) x += side === "left" ? -6 : 6;
     return clamp(x, 2, Math.max(2, vw - gw - 2));
   }
 
