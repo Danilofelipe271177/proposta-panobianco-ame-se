@@ -560,7 +560,7 @@ html.js .emerge{opacity:0}
   background:radial-gradient(closest-side,rgba(249,115,22,.22),rgba(168,85,247,.12) 55%,transparent 72%);
   filter:blur(18px)}
 .app-layer{position:absolute;left:50%;top:50%;cursor:pointer;outline-offset:6px;
-  --sw:302px;--sh:442px;--rx:48deg;--rz:-32deg;--ex:0px;--ey:0px;--erz:0deg;
+  --sw:302px;--sh:456px;--rx:48deg;--rz:-32deg;--ex:0px;--ey:0px;--erz:0deg;
   transform:translate(calc(-50% + var(--tx) + var(--ex)),calc(-50% + var(--ty) + var(--ey)))
     rotateX(var(--rx)) rotateZ(calc(var(--rz) + var(--erz))) translateZ(var(--tz));
   transition:transform .65s var(--ease),opacity .5s var(--ease);
@@ -583,7 +583,7 @@ html.js .emerge{opacity:0}
 @keyframes appBob{from{transform:translateY(-6px)}to{transform:translateY(7px)}}
 /* o celular deitado, embaixo das telas */
 .app-phone{position:absolute;left:50%;top:50%;z-index:1;pointer-events:none;
-  --sw:302px;--sh:442px;--rx:48deg;--rz:-32deg;--ex:0px;--ey:0px;--erz:0deg;
+  --sw:302px;--sh:456px;--rx:48deg;--rz:-32deg;--ex:0px;--ey:0px;--erz:0deg;
   width:calc(var(--sw) + 24px);height:calc(var(--sh) + 28px);border-radius:38px;
   background:linear-gradient(155deg,#232a44,#11162a 60%,#0a0e1d);
   border:1px solid rgba(255,255,255,.22);
@@ -602,7 +602,7 @@ html.js .emerge{opacity:0}
 
 /* ---- UI de cada tela (desenhada, azul-grafite + laranja + roxo/rosa) ---- */
 .app-screen{width:var(--sw);height:var(--sh);font-size:12.9px;border-radius:1.7em;overflow:hidden;
-  display:flex;flex-direction:column;padding:1em 1.05em .8em;color:#eef1ff;
+  display:flex;flex-direction:column;padding:1em 1.05em .9em;color:#eef1ff;
   background:linear-gradient(168deg,#1c2442 0%,#121830 52%,#0c1124 100%);
   border:1px solid rgba(255,255,255,.18);
   box-shadow:0 34px 54px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.14)}
@@ -611,7 +611,11 @@ html.js .emerge{opacity:0}
 .as-status .dots{display:flex;gap:.32em;align-items:center}
 .as-status .dots i{width:.42em;height:.42em;border-radius:50%;background:rgba(238,241,255,.8)}
 .as-status .dots i:last-child{width:1.5em;border-radius:.3em;background:rgba(238,241,255,.45)}
-.as-head{display:flex;align-items:center;gap:.7em;margin-top:.85em}
+/* nada encolhe nem é cortado: cada bloco mantém a altura, a área de
+   escrita absorve a sobra e a barra inferior fica inteira na tela */
+.app-screen>*{flex:none}
+.app-screen>.as-write{flex:1 1 auto;min-height:0}
+.as-head{display:flex;align-items:center;gap:.7em;margin-top:.7em}
 .as-head svg{width:1.3em;height:1.3em;color:rgba(238,241,255,.85);flex:none}
 .as-head .as-logo{height:1.55em;width:auto;display:block}
 .as-head .sp{flex:1}
@@ -635,7 +639,7 @@ html.js .emerge{opacity:0}
 .as-card h4{font-size:1em;font-weight:700;line-height:1.25}
 .as-card p{color:#aab3d6;font-size:.84em;line-height:1.4;margin-top:.15em}
 .as-chip{display:inline-block;background:rgba(249,115,22,.2);border:1px solid rgba(249,115,22,.55);
-  color:#ffedd5;font-weight:700;font-size:.74em;border-radius:99px;padding:.32em .8em;margin-top:.6em}
+  color:#ffedd5;font-weight:700;font-size:.74em;line-height:1.25;border-radius:99px;padding:.3em .78em;margin-top:.5em}
 .as-label{font-weight:700;font-size:.8em;letter-spacing:.14em;text-transform:uppercase;
   color:#8f99c4;margin-top:1.05em}
 .as-days{display:grid;grid-template-columns:repeat(6,1fr);gap:.45em;margin-top:.55em}
@@ -650,9 +654,9 @@ html.js .emerge{opacity:0}
 .as-time.on{background:linear-gradient(140deg,var(--orange),var(--orange-deep));
   border-color:transparent;color:#fff;box-shadow:0 8px 20px rgba(249,115,22,.45)}
 .as-time.off{opacity:.32;text-decoration:line-through}
-.as-btn{margin-top:.95em;text-align:center;font-weight:700;font-size:.98em;color:#fff;
+.as-btn{margin-top:.85em;text-align:center;font-weight:700;font-size:.98em;line-height:1.25;color:#fff;
   background:linear-gradient(135deg,var(--orange),var(--orange-deep));border-radius:99px;
-  padding:.85em 1em;box-shadow:0 12px 26px rgba(249,115,22,.4)}
+  padding:.78em 1em;box-shadow:0 12px 26px rgba(249,115,22,.4)}
 .as-btn.violet{background:linear-gradient(135deg,#a855f7,#ec4899);
   box-shadow:0 12px 26px rgba(168,85,247,.38)}
 .as-progress{height:.55em;border-radius:99px;background:rgba(255,255,255,.12);margin-top:.7em;overflow:hidden}
@@ -660,7 +664,7 @@ html.js .emerge{opacity:0}
   background:linear-gradient(90deg,var(--orange),#fbbf24)}
 .as-short{display:grid;grid-template-columns:1fr 1fr;gap:.55em;margin-top:.8em}
 .as-short div{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);
-  border-radius:1em;padding:.68em .85em;font-weight:600;font-size:.9em;
+  border-radius:1em;padding:.62em .82em;font-weight:600;font-size:.9em;line-height:1.25;
   display:flex;align-items:center;gap:.6em}
 .as-short svg{width:1.25em;height:1.25em;color:var(--orange-2);flex:none}
 .as-short div:nth-child(2) svg{color:#f9a8d4}
@@ -674,7 +678,7 @@ html.js .emerge{opacity:0}
 @keyframes asCaret{50%{opacity:0}}
 .as-moods{display:flex;flex-wrap:wrap;gap:.45em;margin-top:.8em}
 .as-moods span{border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);
-  border-radius:99px;padding:.38em .85em;font-size:.82em;font-weight:600;color:#c6cdea}
+  border-radius:99px;padding:.38em .85em;font-size:.82em;line-height:1.25;font-weight:600;color:#c6cdea}
 .as-moods span.on{background:rgba(236,72,153,.24);border-color:rgba(249,168,212,.65);color:#ffe4f1}
 .as-list{margin-top:.95em;display:grid;gap:.55em}
 .as-item{display:flex;align-items:center;gap:.75em;background:rgba(255,255,255,.06);
@@ -690,19 +694,32 @@ html.js .emerge{opacity:0}
 .as-big{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:800;
   font-size:2.5em;line-height:1;color:#fff;white-space:nowrap;flex:none}
 .as-big small{font-size:.42em;color:#aab3d6;font-weight:600}
-.as-nav{margin-top:auto;padding-top:.7em;display:grid;grid-template-columns:repeat(4,1fr);
+/* barra inferior: sempre inteira dentro da tela, ícones e rótulos
+   completos com respiro da borda (padding-bottom da tela) */
+.as-nav{flex:none;margin-top:auto;padding-top:.65em;padding-bottom:.1em;
+  display:grid;grid-template-columns:repeat(4,1fr);
   border-top:1px solid rgba(255,255,255,.1)}
-.as-nav span{display:flex;flex-direction:column;align-items:center;gap:.22em;
-  font-size:.68em;font-weight:600;color:#8f99c4}
-.as-nav svg{width:1.55em;height:1.55em}
+.as-nav span{display:flex;flex-direction:column;align-items:center;gap:.2em;
+  font-size:.68em;line-height:1.15;font-weight:600;color:#8f99c4}
+.as-nav svg{width:1.5em;height:1.5em;flex:none}
 .as-nav span.on{color:var(--orange-2)}
+/* tela 1 · início: conteúdo levemente compactado para a barra caber */
+.app-layer.l3 .as-greet{font-size:1.62em;margin-top:.45em}
+.app-layer.l3 .as-card{padding:.75em .95em;margin-top:.65em}
+.app-layer.l3 .as-short{gap:.5em;margin-top:.65em}
+/* tela 4 · sessões: idem, a lista é o bloco mais alto */
+.app-layer.l0 .as-card{padding:.75em .95em;margin-top:.65em}
+.app-layer.l0 .as-list{margin-top:.75em;gap:.45em}
+.app-layer.l0 .as-item{padding:.6em .85em}
+/* tela 2 · agendamento: respiro entre rótulos e botão */
+.app-layer.l2 .as-label{margin-top:.85em}
 
 @media(max-width:768px){
   /* o palco usa a largura toda (a faixa dela fica à direita, apontando);
      telas um pouco mais em pé: legíveis e sem vazar da tela */
   .app-showcase{margin-right:calc(-1 * (var(--guide-reserve) + 18px))}
   .app-stage{height:492px}
-  .app-layer,.app-phone{--sw:200px;--sh:304px;--rx:38deg;--rz:-21deg}
+  .app-layer,.app-phone{--sw:200px;--sh:320px;--rx:38deg;--rz:-21deg}
   .app-layer{left:41%}
   .app-phone{left:41%;transform:translate(calc(-50% + 52px + var(--ex)),calc(-50% + 64px + var(--ey)))
     rotateX(var(--rx)) rotateZ(calc(var(--rz) + var(--erz))) translateZ(-30px)}
@@ -1032,7 +1049,7 @@ html.js .emerge{opacity:0}
                   <div><h4>Terapia individual</h4><p>Sessão 3 de 3</p></div><span class="when">Quinta · 15h</span>
                 </div>
               </div>
-              <p class="as-sub" style="margin-top:.9em">Benefício gratuito para funcionários da academia.</p>
+              <p class="as-sub" style="margin-top:.65em">Benefício gratuito para funcionários da academia.</p>
               <div class="as-nav">
                 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Início</span>
                 <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Agenda</span>
