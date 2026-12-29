@@ -506,7 +506,15 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   html.guide-ready .valor{font-size:2.3rem}
   html.guide-ready .preco{padding:22px 18px}
 }
+/* ============ blocos saindo das mãos dela ============
+   textos e cards nascem no ponto de luz da mão que aponta (origem real,
+   calculada no JS a partir da luz) e voam/expandem até o lugar final.
+   Estado base visível: só esconde com JS ativo e sem reduced-motion. */
+html.js .panel.reveal,html.js .parceria-head.reveal{transform:none;transition:opacity .45s var(--ease)}
+html.js .emerge{opacity:0}
+.emerge.emerging{transition:none!important;will-change:transform,opacity,filter}
 @media print{
+  .emerge{opacity:1!important;transform:none!important;filter:none!important}
   .guide{display:none!important}
   html.guide-ready section.guide-left .wrap,
   html.guide-ready section.guide-right .wrap{padding-left:0;padding-right:0}
@@ -1534,6 +1542,10 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
   var cur = null, lastTs = null, rafId = null, lastScroll = window.scrollY, scrollVel = 0;
   var glowCur = 0, minorCur = 0;
   var startT = performance.now();
+  /* pulso de energia: quando um bloco sai da mão, a luz expande e o feixe
+     intensifica por um instante, como se a energia saísse dela p/ os cards */
+  var burstAt = -1e9;
+  window.__guideBurst = function(){ burstAt = performance.now(); };
 
   function frame(ts){
     rafId = requestAnimationFrame(frame);
@@ -1541,6 +1553,8 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
     var dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
     lastTs = ts;
     var t = (ts - startT) / 1000;
+    var burstAge = performance.now() - burstAt;
+    var burst = (reduced || burstAge > 560) ? 0 : Math.exp(-burstAge / 175);
 
     var d = desired();
     setPose(d.state.pose, d.state.flip);
@@ -1596,7 +1610,8 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
       light.style.left = lightCur.x.toFixed(2) + "%";
       light.style.top = lightCur.y.toFixed(2) + "%";
       light.style.setProperty("--beam-angle", lightCur.angle.toFixed(1) + "deg");
-      light.style.setProperty("--beam-scale", lightCur.beam.toFixed(3));
+      light.style.setProperty("--beam-scale", (lightCur.beam * (1 + burst * 0.28)).toFixed(3));
+      light.style.transform = "scale(" + (1 + burst * 0.18).toFixed(3) + ")";
     }
     var dist = Math.hypot(d.x - cur.x, d.y - cur.y);
     var settled = 1 - clamp(dist / 280, 0, 1);
@@ -1604,10 +1619,26 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
       : 0.25 + 0.75 * smooth((performance.now() - poseChangedAt) / 750);
     var glowTarget = cur.opacity * (0.3 + 0.7*settled) * poseFade;
     glowCur += (glowTarget - glowCur) * rate(3.2);
-    guide.style.setProperty("--glow", glowCur.toFixed(3));
+    guide.style.setProperty("--glow",
+      clamp(glowCur + burst * 0.22 * cur.opacity, 0, 1.3).toFixed(3));
     /* segunda mão (duas-mãos): acende/apaga no mesmo ritmo macio */
     minorCur += ((curPose === "duas" ? 1 : 0) - minorCur) * rate(3.2);
-    if(light2) light2.style.opacity = (glowCur * minorCur).toFixed(3);
+    if(light2){
+      light2.style.opacity = clamp((glowCur + burst * 0.18) * minorCur, 0, 1.2).toFixed(3);
+      light2.style.transform = "scale(" + (1 + burst * 0.14).toFixed(3) + ")";
+    }
+    /* posição real do ponto de luz na tela: é daqui que os blocos nascem */
+    if(lightCur){
+      var sc = cur.scale * pop;
+      window.__guideHand = {
+        x: cur.x + mouseX*6 + gw/2 + (lightCur.x/100*gw - gw/2) * flipCur * sc,
+        y: cur.y + bob - lift + mouseY*4 + gh + (lightCur.y/100*gh - gh) * sc,
+        minorX: cur.x + mouseX*6 + gw/2 + (0.709*gw - gw/2) * flipCur * sc,
+        minorY: cur.y + bob - lift + mouseY*4 + gh + (0.24*gh - gh) * sc,
+        opacity: cur.opacity, settled: settled,
+        pose: curPose, stateId: d.state.id, side: d.state.side
+      };
+    }
   }
   function start(){
     if(rafId === null && !document.hidden){
@@ -1622,6 +1653,226 @@ html.guide-ready .split .bar i{font-size:.8rem;min-width:max-content;padding:0 6
     if(document.hidden) stop(); else start();
   });
   start();
+})();
+</script>
+<script>
+/* Blocos saindo das mãos dela (rápido e discreto): quando uma seção entra,
+   ela aponta, a luz dá um pulso leve — e título, textos e cards surgem em
+   cascata rápida a partir da direção da mão que aponta (FLIP a partir da
+   coordenada real da luz, percorrendo só uma fração do caminho até ela,
+   escala perto da final e quase sem blur: sensação de nascer da mão,
+   sem voo longo nem exagero).
+   Na pose duas-mãos, a origem alterna entre as duas mãos. Ao sair de vez
+   da tela, o bloco se rearma e a mágica se repete na volta. Reduced-motion
+   ou sem WAAPI/IO = conteúdo direto no estado final. */
+(function(){
+  "use strict";
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if(!("IntersectionObserver" in window) ||
+     !Element.prototype.animate) return;
+
+  var SECTION_IDS = ["proposta","parceria","neila","servicos",
+                     "valores","resultados","passos","fecho"];
+  var SEL = ".kicker, h2, .lead, .logos-parceria, .card, .preco, .cred," +
+            " .resultado, .step, .beneficio, .stat, .destaque, .missao," +
+            " .temas, .subhead, p.body, .eyebrow, .assinatura," +
+            " #fecho p, #fecho .ctas";
+
+  function clamp(v,a,b){ return Math.min(b, Math.max(a, v)); }
+  function isMobile(){ return window.innerWidth <= 768; }
+
+  /* coleta os blocos de cada seção (sem duplicar, sem o título sr-only) */
+  var items = [], bySection = {};
+  SECTION_IDS.forEach(function(id){
+    var sec = document.getElementById(id);
+    if(!sec) return;
+    bySection[id] = {played:false};
+    var seen = [];
+    sec.querySelectorAll(SEL).forEach(function(el){
+      if(el.classList.contains("sr-only") || seen.indexOf(el) >= 0) return;
+      seen.push(el);
+      el.classList.remove("reveal");   /* sai do reveal genérico… */
+      el.classList.add("emerge");      /* …e entra no nascimento da mão */
+      items.push({el:el, section:id, state:"armed", armedAt:Date.now()});
+    });
+  });
+  if(!items.length) return;
+  /* bloco dentro de bloco (ex.: stats dentro do card R$ 0): viaja menos,
+     porque o pai já o carrega — camadas emergindo, sem exagero */
+  items.forEach(function(it){
+    it.nested = items.some(function(o){
+      return o !== it && o.el.contains(it.el);
+    });
+  });
+  var itemOf = new Map();
+  items.forEach(function(it){ itemOf.set(it.el, it); });
+
+  function scaleFrom(el){
+    if(el.matches(".card,.preco,.beneficio,.logos-parceria,.stat")) return 0.9;
+    if(el.matches("h2,.assinatura")) return 0.92;
+    if(el.matches(".kicker,.eyebrow,.lead,p.body")) return 0.93;
+    return 0.91;
+  }
+
+  /* origem: a luz na mão dela agora; sem a personagem, a borda do lado dela */
+  function handPoint(sectionId, index){
+    var g = window.__guideHand;
+    if(g && g.opacity > 0.15){
+      if(g.pose === "duas" && index % 2 === 1)
+        return {x:g.minorX, y:g.minorY};
+      return {x:g.x, y:g.y};
+    }
+    var sec = document.getElementById(sectionId);
+    var left = !sec || sec.classList.contains("guide-left");
+    return {x:left ? 36 : window.innerWidth - 36,
+            y:window.innerHeight * 0.34};
+  }
+
+
+  function play(it, index){
+    if(it.state !== "armed") return;
+    it.state = "playing";
+    var el = it.el, mobile = isMobile();
+    var rect = el.getBoundingClientRect();
+    var cx = rect.left + rect.width/2, cy = rect.top + rect.height/2;
+    var hand = handPoint(it.section, index);
+    var dx = hand.x - cx, dy = hand.y - cy;
+    /* trajetória curta e discreta: nasce na direção da mão, percorrendo
+       só uma fração do caminho até ela — surge, não voa */
+    var frac = (mobile ? 0.26 : 0.3) * (it.nested ? 0.5 : 1);
+    dx *= frac; dy *= frac;
+    var maxTravel = (mobile ? 105 : 165) * (it.nested ? 0.55 : 1);
+    var dist = Math.hypot(dx, dy);
+    if(dist > maxTravel){ dx *= maxTravel/dist; dy *= maxTravel/dist; }
+    if(Math.abs(dx) < 30) dx = (hand.x <= cx ? -1 : 1) * 44; /* sempre vem do lado dela */
+    var s0 = scaleFrom(el);
+    if(it.nested) s0 = s0 + (1 - s0) * 0.45;
+    var rot = clamp(-dx * 0.004, -1.1, 1.1);
+    var blur = mobile ? 0.7 : 1;
+    var delay = index * (mobile ? 45 : 60);
+    var dur = mobile ? 460 : 520;
+
+    el.classList.add("emerging");
+    var anim = el.animate([
+      {transform:"translate(" + dx.toFixed(1) + "px," + dy.toFixed(1) +
+                  "px) scale(" + s0 + ") rotate(" + rot.toFixed(2) + "deg)",
+       opacity:0.25,
+       filter:"blur(" + blur + "px) drop-shadow(0 0 8px rgba(249,115,22,.22))"},
+      {opacity:1, offset:0.38,
+       filter:"blur(0.3px) drop-shadow(0 0 5px rgba(249,115,22,.12))"},
+      {transform:"translate(0px,0px) scale(1) rotate(0deg)",
+       opacity:1,
+       filter:"blur(0px) drop-shadow(0 0 0px rgba(249,115,22,0))"}
+    ], {duration:dur, delay:delay,
+        easing:"cubic-bezier(.22,1,.36,1)"});
+
+    /* no instante em que nasce: pulso leve na mão dela */
+    window.setTimeout(function(){
+      if(window.__guideBurst) window.__guideBurst();
+    }, delay);
+
+    function done(){
+      el.classList.remove("emerge","emerging");
+      it.state = "played";
+      scheduleRearmCheck();
+    }
+    anim.onfinish = done;
+    anim.oncancel = done;
+    /* rede de segurança: nada fica preso invisível, mesmo rolando rápido */
+    window.setTimeout(function(){
+      if(it.state === "playing"){ try{ anim.finish(); }catch(e){ done(); } }
+    }, delay + dur + 500);
+  }
+
+  /* espera ela assentar apontando (com teto: rolagem rápida não trava nada) */
+  function whenGuideReady(sectionId, cb){
+    var first = !bySection[sectionId].played;
+    var maxWait = first ? 560 : 180;
+    var start = Date.now();
+    (function check(){
+      var g = window.__guideHand;
+      var ready = !g || (g.stateId === sectionId &&
+                         g.settled > 0.5 && g.opacity > 0.4);
+      if(ready || Date.now() - start >= maxWait){ cb(); return; }
+      window.setTimeout(check, 60);
+    })();
+  }
+
+  function playBatch(batch){
+    if(!batch.length) return;
+    var sectionId = batch[0].section;
+    whenGuideReady(sectionId, function(){
+      bySection[sectionId].played = true;
+      batch.sort(function(a,b){
+        var ra = a.el.getBoundingClientRect(),
+            rb = b.el.getBoundingClientRect();
+        return (ra.top - rb.top) || (ra.left - rb.left);
+      });
+      batch.forEach(function(it, i){ play(it, i); });
+    });
+  }
+
+  var pending = [], pendingTimer = null;
+  function queue(it){
+    if(it.state !== "armed" || pending.indexOf(it) >= 0) return;
+    pending.push(it);
+    if(pendingTimer) return;
+    /* agrupa o que entrou junto para a cascata sair ordenada */
+    pendingTimer = window.setTimeout(function(){
+      pendingTimer = null;
+      var batch = pending; pending = [];
+      var groups = {};
+      batch.forEach(function(it){
+        (groups[it.section] = groups[it.section] || []).push(it);
+      });
+      Object.keys(groups).forEach(function(id){ playBatch(groups[id]); });
+    }, 40);
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if(e.isIntersecting){
+        var it = itemOf.get(e.target);
+        if(it) queue(it);
+      }
+    });
+  }, {threshold:0.12, rootMargin:"0px 0px -4% 0px"});
+  items.forEach(function(it){ io.observe(it.el); });
+
+  /* rearma só quando o bloco saiu de vez da tela: na volta, nasce de novo
+     da mão dela — sem repetir a cada sobe-e-desce curto */
+  var rearmTicking = false;
+  function rearmCheck(){
+    rearmTicking = false;
+    var vh = window.innerHeight;
+    items.forEach(function(it){
+      if(it.state !== "played") return;
+      var r = it.el.getBoundingClientRect();
+      if(r.bottom < -110 || r.top > vh + 110){
+        it.state = "armed";
+        it.armedAt = Date.now();
+        it.el.classList.add("emerge");
+      }
+    });
+  }
+  function scheduleRearmCheck(){
+    if(rearmTicking) return;
+    rearmTicking = true;
+    requestAnimationFrame(rearmCheck);
+  }
+  window.addEventListener("scroll", scheduleRearmCheck, {passive:true});
+  window.addEventListener("resize", scheduleRearmCheck);
+
+  /* fallback: bloco visível e armado há tempo demais nasce na hora */
+  window.setInterval(function(){
+    var vh = window.innerHeight, now = Date.now();
+    var stuck = items.filter(function(it){
+      if(it.state !== "armed" || now - it.armedAt < 2600) return false;
+      var r = it.el.getBoundingClientRect();
+      return r.bottom > 0 && r.top < vh;
+    });
+    stuck.forEach(function(it, i){ play(it, i); });
+  }, 1300);
 })();
 </script>
 </body>
